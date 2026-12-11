@@ -18,7 +18,7 @@
     "postinstall": "nuxt prepare",
     "preview:worker": "wrangler dev --local --ip 127.0.0.1",
     "deploy:check": "wrangler deploy --dry-run",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "wrangler deploy"
   },
   "type": "module",
   "dependencies": {

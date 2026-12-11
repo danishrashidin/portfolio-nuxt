@@ -6,7 +6,6 @@ const { projects } = readContent(root)
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
 // Legacy addresses from the previous portfolio; permanent, never derived from content.
 const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false })
-const databaseId = process.env.PORTFOLIO_D1_ID
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
@@ -40,18 +39,7 @@ export default defineNuxtConfig({
         crawlLinks: false, failOnError: true,
         routes: ['/', '/projects', ...projects.map(project => project.path)],
       },
-      cloudflare: {
-        deployConfig: true,
-        wrangler: {
-          name: 'portfolio-nuxt',
-          d1_databases: [{ binding: 'DB', ...(databaseId ? { database_id: databaseId } : {}) }],
-          assets: {
-            html_handling: 'drop-trailing-slash', not_found_handling: 'none',
-            run_worker_first: ['/_studio', '/__nuxt_studio/*', '/sw.js', '/__nuxt_content/*/query'],
-          },
-          observability: { enabled: true, redact_query_string: true, traces: { enabled: true, head_sampling_rate: 0.01 } },
-        },
-      },
+      cloudflare: { deployConfig: true },
     },
   },
 })

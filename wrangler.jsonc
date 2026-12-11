@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Nitro adds `main` and the generated assets directory during `pnpm build`.
+  "name": "portfolio-nuxt",
+  "compatibility_date": "2026-12-08",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_id": "0403d9a8-25a9-4e3a-a0a6-ab2c66b52923"
+    }
+  ],
+  "assets": {
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": ["/_studio", "/__nuxt_studio/*", "/sw.js", "/__nuxt_content/*/query"]
+  },
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  }
+}
