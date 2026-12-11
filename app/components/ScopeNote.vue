@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ProjectRow } from '~/utils/readerTypes'
+import type { ProjectRow } from '~/utils/types'
 
 defineProps<{ scope: NonNullable<ProjectRow['scope']>; path: string; title: string }>()
 </script>

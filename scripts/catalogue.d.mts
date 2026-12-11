@@ -14,7 +14,7 @@ export interface CatalogueProject {
 
 export function readCatalogue(root: string): {
   projects: CatalogueProject[]
-  notebook: {
+  profile: {
     name: string; role: string; location: string; startYear: number
     headline: string; intro: string; email: string; github: string; linkedin: string
     selectedPaths: string[]

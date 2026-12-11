@@ -1,8 +1,8 @@
 <script setup lang="ts">
 definePageMeta({ key: route => route.path })
 const path = useRoute().path
-const [{ data: notebook, error: notebookError }, { data: project, error: projectError }, { data: skills, error: skillsError }] = await Promise.all([
-  useNotebook(),
+const [{ data: profile, error: profileError }, { data: project, error: projectError }, { data: skills, error: skillsError }] = await Promise.all([
+  useProfile(),
   useAsyncData(`project:${path}`, () => queryCollection('projects').path(path).first()),
   useAsyncData('project-skill-vocabulary', async () => {
     const vocabulary = await queryCollection('skills').select('items').first()
@@ -12,19 +12,19 @@ const [{ data: notebook, error: notebookError }, { data: project, error: project
 ])
 if (projectError.value) throw projectError.value
 if (!project.value) throw createError({ statusCode: 404, statusMessage: 'Project not found', fatal: true })
-if (notebookError.value) throw notebookError.value
+if (profileError.value) throw profileError.value
 if (skillsError.value) throw skillsError.value
 
 useSeoMeta({
-  title: () => `${project.value?.title} — ${notebook.value?.name}`,
+  title: () => `${project.value?.title} — ${profile.value?.name}`,
   description: () => project.value?.description,
 })
 </script>
 
 <template>
-  <div v-if="notebook && project && skills" class="page-width">
+  <div v-if="profile && project && skills" class="page-width">
     <a class="skip-link" href="#main-content">Skip to the project</a>
-    <NotebookMasthead :name="notebook.name" :email="notebook.email" archive-link />
+    <ProfileMasthead :name="profile.name" :email="profile.email" archive-link />
     <main id="main-content" tabindex="-1">
       <article>
         <header class="article-header">

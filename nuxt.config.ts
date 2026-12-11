@@ -11,7 +11,7 @@ const databaseId = process.env.PORTFOLIO_D1_ID
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
   srcDir: 'app/',
-  css: ['~/assets/css/notebook.css'],
+  css: ['~/assets/css/main.css'],
   modules: [
     '@nuxt/content',
     ['nuxt-studio', {

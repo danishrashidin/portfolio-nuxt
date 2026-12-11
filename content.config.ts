@@ -21,8 +21,8 @@ export default defineContentConfig({
         }).optional(),
       }),
     }),
-    notebook: defineCollection({
-      type: 'data', source: 'notebook.json',
+    profile: defineCollection({
+      type: 'data', source: 'profile.json',
       schema: z.object({
         name: z.string(), role: z.string(), location: z.string(), startYear: z.number().int(),
         headline: z.string(), intro: z.string(), email: z.string(), github: z.string(), linkedin: z.string(),

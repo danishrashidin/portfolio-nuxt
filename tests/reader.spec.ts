@@ -2,11 +2,11 @@ import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readCatalogue } from '../scripts/catalogue.mjs'
-import { arrangeNotebook } from '../app/utils/arrangeNotebook'
+import { arrangeProjects } from '../app/utils/arrangeProjects'
 
-const { projects: entries, notebook, skills } = readCatalogue(fileURLToPath(new URL('../', import.meta.url))) as {
+const { projects: entries, profile, skills } = readCatalogue(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'cover' | 'skills' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
-  notebook: Pick<Collections['notebook'], 'headline' | 'intro' | 'email' | 'selectedPaths'>
+  profile: Pick<Collections['profile'], 'headline' | 'intro' | 'email' | 'selectedPaths'>
   skills: Pick<Collections['skills'], 'items'>
 }
 
@@ -25,8 +25,8 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     expect(measure.insideTop).toBeGreaterThanOrEqual(height - 1)
     expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(height + 1)
     expect(measure.scrollWidth).toBe(measure.viewportWidth)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(notebook.headline)
-    await expect(page.getByRole('link', { name: 'Email me', exact: true }).first()).toHaveAttribute('href', `mailto:${notebook.email}`)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(profile.headline)
+    await expect(page.getByRole('link', { name: 'Email me', exact: true }).first()).toHaveAttribute('href', `mailto:${profile.email}`)
     await action.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/#inside$/)
@@ -34,12 +34,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
   })
 }
 
-test('the selected sheets follow the notebook; scope links open the cited project section', async ({ page }) => {
+test('the selected sheets follow the profile selection; scope links open the cited project section', async ({ page }) => {
   await page.goto('/#inside')
   const featured = page.locator('[data-selected-work] figure h3 a')
-  await expect(page.locator('[data-selected-work]')).toHaveCount(notebook.selectedPaths.length ? 1 : 0)
-  expect(await featured.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(notebook.selectedPaths)
-  const cited = notebook.selectedPaths.map(path => entries.find(entry => entry.path === path)!).find(entry => entry.scope)
+  await expect(page.locator('[data-selected-work]')).toHaveCount(profile.selectedPaths.length ? 1 : 0)
+  expect(await featured.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(profile.selectedPaths)
+  const cited = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!).find(entry => entry.scope)
   if (!cited) return
   const figure = page.locator('[data-selected-work] figure').filter({ has: page.getByRole('link', { name: cited.title, exact: true }) })
   const details = figure.locator('details')
@@ -55,10 +55,10 @@ test('the selected sheets follow the notebook; scope links open the cited projec
 
 test('a reordered or empty selection cannot reorder or remove archive links', () => {
   const archive = [{ path: '/projects/one' }, { path: '/projects/two' }, { path: '/projects/three' }]
-  const reordered = arrangeNotebook(archive, ['/projects/three', '/projects/one'])
+  const reordered = arrangeProjects(archive, ['/projects/three', '/projects/one'])
   expect(reordered.selected.map(entry => entry.path)).toEqual(['/projects/three', '/projects/one'])
   expect(reordered.archive.map(entry => entry.path)).toEqual(['/projects/one', '/projects/two', '/projects/three'])
-  const empty = arrangeNotebook(archive, [])
+  const empty = arrangeProjects(archive, [])
   expect(empty.selected).toEqual([])
   expect(empty.archive.map(entry => entry.path)).toEqual(['/projects/one', '/projects/two', '/projects/three'])
 })
@@ -100,7 +100,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
   test('the cover opens natively and the full archive remains accessible', async ({ page }) => {
     await page.goto('/')
-    await expect(page.getByText(notebook.intro, { exact: true })).toBeVisible()
+    await expect(page.getByText(profile.intro, { exact: true })).toBeVisible()
     await page.getByRole('link', { name: 'Open the notebook', exact: true }).click()
     await expect(page).toHaveURL(/\/#inside$/)
     await page.getByRole('link', { name: 'Browse the archive', exact: true }).click()

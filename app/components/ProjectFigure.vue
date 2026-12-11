@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SelectedProject } from '~/utils/readerTypes'
+import type { SelectedProject } from '~/utils/types'
 
 defineProps<{ project: SelectedProject }>()
 </script>

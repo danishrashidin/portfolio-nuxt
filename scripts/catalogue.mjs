@@ -74,7 +74,7 @@ function readProject(root, file) {
 /** The canonical Git inventory for prerendering. */
 export function readCatalogue(root) {
   const content = join(root, 'content')
-  const notebook = JSON.parse(readFileSync(join(content, 'notebook.json'), 'utf8'))
+  const profile = JSON.parse(readFileSync(join(content, 'profile.json'), 'utf8'))
   const skills = JSON.parse(readFileSync(join(content, 'skills.json'), 'utf8'))
   const skillSlugs = new Set()
   for (const { slug, iconUrl } of skills.items) {
@@ -89,13 +89,13 @@ export function readCatalogue(root) {
       if (!skillSlugs.has(skill)) throw new Error(`${project.path}: unknown skill ${skill}`)
     }
   }
-  if (!Array.isArray(notebook.selectedPaths)) throw new Error('notebook.json: expected selectedPaths to be a list')
+  if (!Array.isArray(profile.selectedPaths)) throw new Error('profile.json: expected selectedPaths to be a list')
   const selected = new Set()
-  for (const path of notebook.selectedPaths) {
+  for (const path of profile.selectedPaths) {
     unique(selected, path, 'selected project')
     if (!paths.has(path)) throw new Error(`Unknown selected project: ${path}`)
   }
-  return { projects, notebook, skills }
+  return { projects, profile, skills }
 }
 
 if (import.meta.main) {

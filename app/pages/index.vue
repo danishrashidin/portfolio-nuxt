@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { arrangeNotebook } from '~/utils/arrangeNotebook'
+import { arrangeProjects } from '~/utils/arrangeProjects'
 
-const [{ data: notebook, error: notebookError }, { data: projects, error: projectError }] = await Promise.all([
-  useNotebook(),
-  useAsyncData('notebook-project-summaries', () => queryCollection('projects')
+const [{ data: profile, error: profileError }, { data: projects, error: projectError }] = await Promise.all([
+  useProfile(),
+  useAsyncData('home-project-summaries', () => queryCollection('projects')
     .order('title', 'ASC')
     .select('path', 'title', 'description', 'scope', 'featureHeading', 'cover', 'caption').all()),
 ])
-if (notebookError.value) throw notebookError.value
+if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value
 
-const contents = computed(() => notebook.value && projects.value && arrangeNotebook(projects.value, notebook.value.selectedPaths))
+const contents = computed(() => profile.value && projects.value && arrangeProjects(projects.value, profile.value.selectedPaths))
 useSeoMeta({
-  title: () => `${notebook.value?.name} — ${notebook.value?.role}`,
-  description: () => notebook.value?.intro,
+  title: () => `${profile.value?.name} — ${profile.value?.role}`,
+  description: () => profile.value?.intro,
 })
 </script>
 
 <template>
-  <main v-if="notebook && contents">
+  <main v-if="profile && contents">
     <a class="skip-link" href="#inside">Skip to the notebook</a>
-    <NotebookCover :notebook="notebook" />
+    <ProfileCover :profile="profile" />
     <div id="inside" class="inside" tabindex="-1">
       <span class="bookmark" data-bookmark aria-hidden="true" />
       <SelectedWork :projects="contents.selected" />
@@ -35,12 +35,12 @@ useSeoMeta({
       </section>
       <section id="profile" class="profile-sheet" aria-labelledby="profile-heading" tabindex="-1">
         <div class="page-width sheet">
-          <h2 id="profile-heading" class="sheet-title">About {{ notebook.name }}</h2>
-          <p class="profile-copy">I’m a {{ notebook.role }} in {{ notebook.location }}. I started working professionally in software in {{ notebook.startYear }}.</p>
+          <h2 id="profile-heading" class="sheet-title">About {{ profile.name }}</h2>
+          <p class="profile-copy">I’m a {{ profile.role }} in {{ profile.location }}. I started working professionally in software in {{ profile.startYear }}.</p>
           <nav aria-label="Contact" class="profile-links">
-            <a :href="`mailto:${notebook.email}`">{{ notebook.email }}</a>
-            <a :href="notebook.github">GitHub</a>
-            <a :href="notebook.linkedin">LinkedIn</a>
+            <a :href="`mailto:${profile.email}`">{{ profile.email }}</a>
+            <a :href="profile.github">GitHub</a>
+            <a :href="profile.linkedin">LinkedIn</a>
           </nav>
         </div>
       </section>

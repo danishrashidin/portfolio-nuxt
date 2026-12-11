@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { SelectedProject } from '~/utils/readerTypes'
+import type { SelectedProject } from '~/utils/types'
 
 const props = defineProps<{ projects: SelectedProject[] }>()
 const lead = computed(() => props.projects[0])

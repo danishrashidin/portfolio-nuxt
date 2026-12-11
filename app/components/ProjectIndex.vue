@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ProjectRow } from '~/utils/readerTypes'
+import type { ProjectRow } from '~/utils/types'
 
 defineProps<{ projects: ProjectRow[]; nested?: boolean }>()
 </script>

@@ -6,14 +6,14 @@ import test from 'node:test'
 import { readCatalogue } from '../scripts/catalogue.mjs'
 
 function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'Ink' }] } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'notebook-catalogue-'))
+  const root = mkdtempSync(join(tmpdir(), 'catalogue-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const projects = join(root, 'content', 'projects')
   mkdirSync(projects, { recursive: true })
   mkdirSync(join(root, 'public', 'media'), { recursive: true })
   writeFileSync(join(root, 'public', 'media', 'proof.svg'), '<svg xmlns="http://www.w3.org/2000/svg" width="3" height="2"/>')
   writeFileSync(join(root, 'content', 'skills.json'), JSON.stringify({ items: skillItems }))
-  writeFileSync(join(root, 'content', 'notebook.json'), JSON.stringify({
+  writeFileSync(join(root, 'content', 'profile.json'), JSON.stringify({
     name: 'Editor', role: 'Engineer', location: 'City', startYear: 2020, headline: 'Notebook',
     intro: 'An introduction.', email: 'editor@example.org', github: 'https://github.com/editor',
     linkedin: 'https://www.linkedin.com/in/editor/', selectedPaths,
@@ -28,16 +28,16 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
 
 test('an empty selection leaves every project in the archive', t => {
   const { root } = fixture(t)
-  const { notebook, projects } = readCatalogue(root)
-  assert.deepEqual(notebook.selectedPaths, [])
+  const { profile, projects } = readCatalogue(root)
+  assert.deepEqual(profile.selectedPaths, [])
   assert.deepEqual(projects.map(p => p.path), ['/projects/alpha', '/projects/beta'])
 })
 
 test('editing a title keeps its selected URL and the editor’s selection order', t => {
   const { root, project } = fixture(t, { selectedPaths: ['/projects/beta', '/projects/alpha'] })
   project('alpha', { title: 'Revised: second printing' })
-  const { projects, notebook } = readCatalogue(root)
-  assert.deepEqual(notebook.selectedPaths.map(path => projects.find(project => project.path === path)?.title),
+  const { projects, profile } = readCatalogue(root)
+  assert.deepEqual(profile.selectedPaths.map(path => projects.find(project => project.path === path)?.title),
     ['Field notes', 'Revised: second printing'])
 })
 
