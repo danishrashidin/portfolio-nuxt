@@ -62,9 +62,6 @@ function readProject(root, file) {
   const data = parse(frontmatter[1], { schema: 'core' })
   if (data?.path !== undefined && data.path !== path) throw new Error(`${file}: cannot override filename-derived path with ${data.path}`)
   if (!data?.title || !data.description || !Array.isArray(data.skills)) throw new Error(`${file}: expected title, description and ordered skills`)
-  if (data.legacyId !== undefined && (!Number.isSafeInteger(data.legacyId) || data.legacyId < 1)) {
-    throw new Error(`${file}: expected a positive integer legacyId`)
-  }
   if (!data.cover?.alt || ![data.cover.width, data.cover.height].every(n => Number.isSafeInteger(n) && n > 0)) {
     throw new Error(`${file}: expected cover alt text and positive integer dimensions`)
   }
@@ -74,7 +71,7 @@ function readProject(root, file) {
   return project
 }
 
-/** The canonical Git inventory for prerendering, numeric redirects and the public-page audit. */
+/** The canonical Git inventory for prerendering and the public-page audit. */
 export function readCatalogue(root) {
   const content = join(root, 'content')
   const notebook = JSON.parse(readFileSync(join(content, 'notebook.json'), 'utf8'))
@@ -86,10 +83,8 @@ export function readCatalogue(root) {
   }
   const projects = readdirSync(join(content, 'projects')).filter(file => file.endsWith('.md')).sort().map(file => readProject(root, file))
   const paths = new Set()
-  const ids = new Set()
   for (const project of projects) {
     unique(paths, project.path, 'project path')
-    if (project.legacyId !== undefined) unique(ids, project.legacyId, 'legacy ID')
     for (const skill of project.skills) {
       if (!skillSlugs.has(skill)) throw new Error(`${project.path}: unknown skill ${skill}`)
     }

@@ -2,11 +2,9 @@ import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import { readCatalogue } from '../scripts/catalogue.mjs'
 
-const projects: { path: string; title: string; legacyId?: number }[] =
+const projects: { path: string; title: string }[] =
   readCatalogue(fileURLToPath(new URL('../', import.meta.url))).projects
-// These four bookmarks are permanent even if a future edit accidentally removes an ID.
 const bookmarks: Record<string, string> = {
-  ...Object.fromEntries(projects.filter(p => p.legacyId != null).map(p => [p.legacyId, p.path])),
   1: '/projects/carmine', 2: '/projects/qmncteams', 3: '/projects/sentry-apollo-graphql-link', 4: '/projects/carmineui',
 }
 test.use({ javaScriptEnabled: false, trace: 'off' })

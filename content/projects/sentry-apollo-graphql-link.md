@@ -1,7 +1,6 @@
 ---
 title: "sentry-apollo-graphql-link"
 description: "A snippet to include Sentry error messages alongside Apollo GraphQL errors."
-legacyId: 3
 cover:
   src: "/media/projects/sentry-apollo-graphql-link.png"
   alt: "Repository card for danishrashidin/sentry-apollo-graphql-link, describing how to include GraphQL queries and variables in Sentry issues."

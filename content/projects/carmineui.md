@@ -1,7 +1,6 @@
 ---
 title: "CarmineUI"
 description: "A fully-typed Vue 3 component library I made for Carmine!"
-legacyId: 4
 cover:
   src: "/media/projects/carmineui-components.png"
   alt: "CarmineUI component gallery showing form inputs, buttons, notifications and popovers."

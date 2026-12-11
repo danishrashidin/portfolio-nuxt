@@ -1,7 +1,6 @@
 ---
 title: "Carmine"
 description: "A used-car marketplace suite with full-fledged back-office webapp"
-legacyId: 1
 cover:
   src: "/media/projects/carmine-marketplace.png"
   alt: "CarMine’s “Sell your car with ease” homepage, with the vehicle valuation form beside a car."

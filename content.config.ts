@@ -7,7 +7,6 @@ export default defineContentConfig({
       type: 'page',
       source: 'projects/*.md',
       schema: z.object({
-        legacyId: z.number().int().positive().optional(),
         cover: z.object({
           src: property(z.string()).editor({ input: 'media' }),
           alt: z.string(), width: z.number().int().positive(), height: z.number().int().positive(),

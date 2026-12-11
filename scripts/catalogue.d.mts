@@ -3,7 +3,6 @@ export interface CatalogueProject {
   title: string
   description: string
   body: string
-  legacyId?: number
   cover: { src: string; alt: string; width: number; height: number }
   skills: string[]
   liveUrl?: string

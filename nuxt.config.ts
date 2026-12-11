@@ -6,6 +6,8 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const { projects } = readCatalogue(root)
 const hasAudit = existsSync(new URL('./content/audits/project-readability.json', import.meta.url))
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
+// Legacy addresses from the previous portfolio; permanent, never derived from content.
+const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false })
 const databaseId = process.env.PORTFOLIO_D1_ID
 
 export default defineNuxtConfig({
@@ -22,9 +24,10 @@ export default defineNuxtConfig({
   content: { experimental: { sqliteConnector: 'native' } },
   runtimeConfig: { public: { siteUrl: 'https://danishrashidin.com' } },
   routeRules: {
-    ...Object.fromEntries(projects.filter(project => project.legacyId != null).map(project => [
-      `/projects/${project.legacyId}`, { redirect: { to: project.path, statusCode: 301 }, prerender: false },
-    ])),
+    '/projects/1': legacy('carmine'),
+    '/projects/2': legacy('qmncteams'),
+    '/projects/3': legacy('sentry-apollo-graphql-link'),
+    '/projects/4': legacy('carmineui'),
     '/audit': { prerender: hasAudit },
     '/_studio': studioOnly,
     '/__nuxt_studio/**': studioOnly,

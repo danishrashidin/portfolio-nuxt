@@ -1,7 +1,6 @@
 ---
 title: "QMNCTeams"
 description: "A calculator to compare between different facilities for gold investment."
-legacyId: 2
 cover:
   src: "/media/projects/qmncteams-calculator.png"
   alt: "QMNCTeam calculator with gold purchase and sale prices and a facilities comparison."

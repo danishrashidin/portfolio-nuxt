@@ -18,10 +18,10 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
     intro: 'An introduction.', email: 'editor@example.org', github: 'https://github.com/editor',
     linkedin: 'https://www.linkedin.com/in/editor/', selectedPaths,
   }))
-  function project(slug, { title = 'Field notes', id, skills = '[ink]', cover = '/media/proof.svg', body = 'A note on printmaking.', extra = '' } = {}) {
-    writeFileSync(join(projects, `${slug}.md`), `---\ntitle: ${JSON.stringify(title)}\ndescription: >-\n  Work on the press.\n${id === undefined ? '' : `legacyId: ${id}\n`}cover:\n  src: ${cover}\n  alt: Proof sheet\n  width: 3\n  height: 2\nskills: ${skills}\n${extra}---\n\n${body}\n`)
+  function project(slug, { title = 'Field notes', skills = '[ink]', cover = '/media/proof.svg', body = 'A note on printmaking.', extra = '' } = {}) {
+    writeFileSync(join(projects, `${slug}.md`), `---\ntitle: ${JSON.stringify(title)}\ndescription: >-\n  Work on the press.\ncover:\n  src: ${cover}\n  alt: Proof sheet\n  width: 3\n  height: 2\nskills: ${skills}\n${extra}---\n\n${body}\n`)
   }
-  project('alpha', { id: 1 })
+  project('alpha')
   project('beta')
   return { root, projects, project }
 }
@@ -35,7 +35,7 @@ test('an empty selection leaves every project in the archive', t => {
 
 test('editing a title keeps its selected URL and the editor’s selection order', t => {
   const { root, project } = fixture(t, { selectedPaths: ['/projects/beta', '/projects/alpha'] })
-  project('alpha', { id: 1, title: 'Revised: second printing' })
+  project('alpha', { title: 'Revised: second printing' })
   const { projects, notebook } = readCatalogue(root)
   assert.deepEqual(notebook.selectedPaths.map(path => projects.find(project => project.path === path)?.title),
     ['Field notes', 'Revised: second printing'])
@@ -51,13 +51,7 @@ for (const [name, selectedPaths, error] of [
   })
 }
 
-test('two projects cannot own the same legacy redirect', t => {
-  const { root, project } = fixture(t)
-  project('beta', { id: 1 })
-  assert.throws(() => readCatalogue(root), /duplicate.*legacy.*1/i)
-})
-
-test('a numeric canonical filename cannot occupy a legacy redirect', t => {
+test('a numeric filename is reserved for legacy addresses', t => {
   const { root, projects } = fixture(t)
   renameSync(join(projects, 'beta.md'), join(projects, '15.md'))
   assert.throws(() => readCatalogue(root), /(?:reserved|numeric).*15/i)
