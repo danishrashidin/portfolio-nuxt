@@ -5,7 +5,7 @@ const root = fileURLToPath(new URL('.', import.meta.url))
 const { projects } = readContent(root)
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
 // Legacy addresses from the previous portfolio; permanent, never derived from content.
-const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false })
+const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false } as const)
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
