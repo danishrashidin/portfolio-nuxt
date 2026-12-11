@@ -2,6 +2,8 @@
 
 Always use `/skill:ponytail` in agent sessions: the smallest change that fully solves the task.
 
+Discussion skills (grilling, domain-modeling) never lead to implementation; implement only when the user explicitly asks.
+
 ## Agent skills
 
 ### Issue tracker
