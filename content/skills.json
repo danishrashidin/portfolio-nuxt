@@ -1,0 +1,105 @@
+{
+  "items": [
+    {
+      "slug": "nuxtjs",
+      "name": "NuxtJS",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nuxtjs/nuxtjs-original.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "react",
+      "name": "React",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "graphql",
+      "name": "GraphQL",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/graphql/graphql-plain.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "tailwind-css",
+      "name": "TailwindCSS",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-plain.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "javascript",
+      "name": "Javascript",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-plain.svg",
+      "proficiency": "expert"
+    },
+    {
+      "slug": "typescript",
+      "name": "Typescript",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-plain.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "nextjs",
+      "name": "NextJS",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "firebase",
+      "name": "Firebase",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "docker",
+      "name": "Docker",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-plain.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "vuejs",
+      "name": "VueJS 3",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vuejs/vuejs-original.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "html",
+      "name": "HTML",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "nodejs",
+      "name": "NodeJS",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "react-native",
+      "name": "React Native",
+      "iconUrl": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "sentry",
+      "name": "Sentry",
+      "iconUrl": "/media/skills/sentry.svg",
+      "proficiency": "proficient"
+    },
+    {
+      "slug": "strapi",
+      "name": "Strapi",
+      "iconUrl": "/media/skills/strapi.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "hasura",
+      "name": "Hasura",
+      "iconUrl": "https://upload.wikimedia.org/wikipedia/commons/9/97/Hasura-icon-primary.svg",
+      "proficiency": "familiar"
+    },
+    {
+      "slug": "websocket",
+      "name": "WebSocket",
+      "proficiency": "familiar"
+    }
+  ]
+}

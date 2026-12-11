@@ -1,0 +1,51 @@
+{
+  "testedAt": "2026-12-11T13:34:27.874Z",
+  "environment": "Local production Cloudflare Worker served by Wrangler. Chromium 160.0.8195.19, with JavaScript off, service workers blocked and no CMS credentials supplied to the browser.",
+  "method": "Each published Markdown file supplied one expected URL. A fresh browser session opened it directly and blocked requests outside the Worker origin. To pass, the URL had to return its own HTTP 200, show the file’s title and write-up in the initial HTML, and display its matching local cover image, decoded by the browser.",
+  "results": [
+    {
+      "path": "/projects/carmine",
+      "passed": true,
+      "checks": {
+        "status": 200,
+        "title": true,
+        "body": true,
+        "cover": true,
+        "independent": true
+      }
+    },
+    {
+      "path": "/projects/carmineui",
+      "passed": true,
+      "checks": {
+        "status": 200,
+        "title": true,
+        "body": true,
+        "cover": true,
+        "independent": true
+      }
+    },
+    {
+      "path": "/projects/qmncteams",
+      "passed": true,
+      "checks": {
+        "status": 200,
+        "title": true,
+        "body": true,
+        "cover": true,
+        "independent": true
+      }
+    },
+    {
+      "path": "/projects/sentry-apollo-graphql-link",
+      "passed": true,
+      "checks": {
+        "status": 200,
+        "title": true,
+        "body": true,
+        "cover": true,
+        "independent": true
+      }
+    }
+  ]
+}
