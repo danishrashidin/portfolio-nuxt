@@ -71,7 +71,7 @@ function readProject(root, file) {
   return project
 }
 
-/** The canonical Git inventory for prerendering and the public-page audit. */
+/** The canonical Git inventory for prerendering. */
 export function readCatalogue(root) {
   const content = join(root, 'content')
   const notebook = JSON.parse(readFileSync(join(content, 'notebook.json'), 'utf8'))

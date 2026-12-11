@@ -1,10 +1,8 @@
-import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { readCatalogue } from './scripts/catalogue.mjs'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
 const { projects } = readCatalogue(root)
-const hasAudit = existsSync(new URL('./content/audits/project-readability.json', import.meta.url))
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
 // Legacy addresses from the previous portfolio; permanent, never derived from content.
 const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false })
@@ -28,7 +26,6 @@ export default defineNuxtConfig({
     '/projects/2': legacy('qmncteams'),
     '/projects/3': legacy('sentry-apollo-graphql-link'),
     '/projects/4': legacy('carmineui'),
-    '/audit': { prerender: hasAudit },
     '/_studio': studioOnly,
     '/__nuxt_studio/**': studioOnly,
     '/sw.js': studioOnly,
@@ -41,7 +38,7 @@ export default defineNuxtConfig({
       preset: 'cloudflare_module',
       prerender: {
         crawlLinks: false, failOnError: true,
-        routes: ['/', '/projects', ...projects.map(project => project.path), ...(hasAudit ? ['/audit'] : [])],
+        routes: ['/', '/projects', ...projects.map(project => project.path)],
       },
       cloudflare: {
         deployConfig: true,

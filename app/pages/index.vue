@@ -33,7 +33,6 @@ useSeoMeta({
           <ProjectIndex :projects="contents.archive" nested />
         </div>
       </section>
-      <ReadabilityNote />
       <section id="profile" class="profile-sheet" aria-labelledby="profile-heading" tabindex="-1">
         <div class="page-width sheet">
           <h2 id="profile-heading" class="sheet-title">About {{ notebook.name }}</h2>

@@ -32,8 +32,6 @@ The local Strapi import in `../portfolio-cms/` has four published projects: Carm
 
 The Carmine notes name three connected web apps: marketplace, Admin and Bidding. The QMNCTeams notes name two sites: the public calculator and its admin site. Count published entries for the archive; none of these counts measures adoption, savings or business impact.
 
-For a measured outcome, audit the portfolio rebuild with JavaScript disabled and Strapi offline. Report the actual number of readable public project pages out of the full set tested, the date, and the method. Do not publish a result inferred from the design.
-
 ## Product Principles
 
 - Show the work and make individual contributions clear where the source material supports them.

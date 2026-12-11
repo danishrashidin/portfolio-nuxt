@@ -146,7 +146,7 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px
 .scope-note p { max-width: 55ch; margin-bottom: var(--space-s); color: var(--muted); font-size: .9375rem; }
 .scope-note a { color: var(--ink); }
 
-.archive-sheet, .profile-sheet, .audit-sheet { border-top: 1px solid var(--rule); }
+.archive-sheet, .profile-sheet { border-top: 1px solid var(--rule); }
 .index-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-s) var(--column-gap); }
 .index-heading .sheet-title { max-width: none; }
 .read-index { font-size: 1rem; }

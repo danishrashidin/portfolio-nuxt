@@ -36,18 +36,5 @@ export default defineContentConfig({
         proficiency: z.string().optional(), badgeColor: z.string().optional(),
       })) }),
     }),
-    audits: defineCollection({
-      type: 'data', source: 'audits/project-readability.json',
-      schema: z.object({
-        testedAt: z.string(), environment: z.string(), method: z.string(),
-        results: z.array(z.object({
-          path: z.string(), passed: z.boolean(), reason: z.string().optional(),
-          checks: z.object({
-            status: z.number().int().nullable(), title: z.boolean(), body: z.boolean(),
-            cover: z.boolean(), independent: z.boolean(),
-          }),
-        })),
-      }),
-    }),
   },
 })
