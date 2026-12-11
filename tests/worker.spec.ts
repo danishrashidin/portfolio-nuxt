@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
-import { readCatalogue } from '../scripts/catalogue.mjs'
+import { readContent } from '../scripts/content'
 
 const projects: { path: string; title: string }[] =
-  readCatalogue(fileURLToPath(new URL('../', import.meta.url))).projects
+  readContent(fileURLToPath(new URL('../', import.meta.url))).projects
 const bookmarks: Record<string, string> = {
   1: '/projects/carmine', 2: '/projects/qmncteams', 3: '/projects/sentry-apollo-graphql-link', 4: '/projects/carmineui',
 }

@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
-import { readCatalogue } from '../scripts/catalogue.mjs'
+import { readContent } from '../scripts/content'
 import { arrangeProjects } from '../app/utils/arrangeProjects'
 
-const { projects: entries, profile, skills } = readCatalogue(fileURLToPath(new URL('../', import.meta.url))) as {
+const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'cover' | 'skills' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
   profile: Pick<Collections['profile'], 'headline' | 'intro' | 'email' | 'selectedPaths'>
   skills: Pick<Collections['skills'], 'items'>

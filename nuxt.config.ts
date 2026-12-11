@@ -1,8 +1,8 @@
 import { fileURLToPath } from 'node:url'
-import { readCatalogue } from './scripts/catalogue.mjs'
+import { readContent } from './scripts/content'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
-const { projects } = readCatalogue(root)
+const { projects } = readContent(root)
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
 // Legacy addresses from the previous portfolio; permanent, never derived from content.
 const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false })

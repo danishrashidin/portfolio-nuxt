@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { readCatalogue } from '../scripts/catalogue.mjs'
+import { readContent } from '../scripts/content.ts'
 
 function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'Ink' }] } = {}) {
-  const root = mkdtempSync(join(tmpdir(), 'catalogue-'))
+  const root = mkdtempSync(join(tmpdir(), 'content-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const projects = join(root, 'content', 'projects')
   mkdirSync(projects, { recursive: true })
@@ -28,7 +28,7 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
 
 test('an empty selection leaves every project in the archive', t => {
   const { root } = fixture(t)
-  const { profile, projects } = readCatalogue(root)
+  const { profile, projects } = readContent(root)
   assert.deepEqual(profile.selectedPaths, [])
   assert.deepEqual(projects.map(p => p.path), ['/projects/alpha', '/projects/beta'])
 })
@@ -36,7 +36,7 @@ test('an empty selection leaves every project in the archive', t => {
 test('editing a title keeps its selected URL and the editor’s selection order', t => {
   const { root, project } = fixture(t, { selectedPaths: ['/projects/beta', '/projects/alpha'] })
   project('alpha', { title: 'Revised: second printing' })
-  const { projects, profile } = readCatalogue(root)
+  const { projects, profile } = readContent(root)
   assert.deepEqual(profile.selectedPaths.map(path => projects.find(project => project.path === path)?.title),
     ['Field notes', 'Revised: second printing'])
 })
@@ -47,33 +47,33 @@ for (const [name, selectedPaths, error] of [
 ]) {
   test(`rejects a selection containing this invalid reference: ${name}`, t => {
     const { root } = fixture(t, { selectedPaths })
-    assert.throws(() => readCatalogue(root), error)
+    assert.throws(() => readContent(root), error)
   })
 }
 
 test('a numeric filename is reserved for legacy addresses', t => {
   const { root, projects } = fixture(t)
   renameSync(join(projects, 'beta.md'), join(projects, '15.md'))
-  assert.throws(() => readCatalogue(root), /(?:reserved|numeric).*15/i)
+  assert.throws(() => readContent(root), /(?:reserved|numeric).*15/i)
 })
 
 test('rejects a project referencing a nonexistent skill', t => {
   const { root, project } = fixture(t)
   project('beta', { skills: '[watercolour]' })
-  assert.throws(() => readCatalogue(root), /(?:unknown|missing).*watercolour/i)
+  assert.throws(() => readContent(root), /(?:unknown|missing).*watercolour/i)
 })
 
 test('reports a missing cover, even for an unselected project', t => {
   const { root, project } = fixture(t)
   project('beta', { cover: '/media/removed.png' })
-  assert.throws(() => readCatalogue(root), /missing.*removed\.png/i)
+  assert.throws(() => readContent(root), /missing.*removed\.png/i)
 })
 
 for (const body of ['![Detail](/media/removed.png)', '![Detail][image]\n\n[image]: /media/removed.png']) {
   test(`reports a missing image referenced by ${body.split('\n')[0]}`, t => {
     const { root, project } = fixture(t)
     project('beta', { body })
-    assert.throws(() => readCatalogue(root), /missing.*removed\.png/i)
+    assert.throws(() => readContent(root), /missing.*removed\.png/i)
   })
 }
 
@@ -81,25 +81,25 @@ test('leaves image examples in fenced code alone', t => {
   const { root, project } = fixture(t)
   const example = '```md\n![Example](/media/example.png)\n```'
   project('beta', { body: example })
-  assert.equal(readCatalogue(root).projects.find(p => p.path === '/projects/beta').body.trim(), example)
+  assert.equal(readContent(root).projects.find(p => p.path === '/projects/beta').body.trim(), example)
 })
 
 test('rejects a local skill icon removed from public media', t => {
   const { root } = fixture(t, { skillItems: [{ slug: 'ink', name: 'Ink', iconUrl: '/media/missing-ink.svg' }] })
-  assert.throws(() => readCatalogue(root), /missing.*missing-ink\.svg/i)
+  assert.throws(() => readContent(root), /missing.*missing-ink\.svg/i)
 })
 
 test('frontmatter cannot give a second project the first project’s public path', t => {
   const { root, project } = fixture(t)
   project('beta', { extra: 'path: /projects/alpha\n' })
-  assert.throws(() => readCatalogue(root), /(?:path|filename).*alpha/i)
+  assert.throws(() => readContent(root), /(?:path|filename).*alpha/i)
 })
 
 test('a scope citation must link to an existing heading in the same article', t => {
   const { root, project } = fixture(t)
   const extra = 'scope: { value: 2, label: editions, basis: Two printings, sourceAnchor: "#editions" }\n'
   project('alpha', { body: '## Editions\n\nThere were two printings.', extra })
-  assert.equal(readCatalogue(root).projects[0].scope.sourceAnchor, '#editions')
+  assert.equal(readContent(root).projects[0].scope.sourceAnchor, '#editions')
   project('alpha', { body: '## The first run\n\nThere were two printings.', extra })
-  assert.throws(() => readCatalogue(root), /(?:anchor|heading).*#editions/i)
+  assert.throws(() => readContent(root), /(?:anchor|heading).*#editions/i)
 })
