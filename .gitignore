@@ -28,5 +28,7 @@ logs
 .dev.vars
 .dev.vars.*
 .superpowers/
+.impeccable/
+.hallmark/
 test-results/
 playwright-report/
