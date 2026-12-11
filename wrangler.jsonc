@@ -3,6 +3,7 @@
   // Nitro adds `main` and the generated assets directory during `pnpm build`.
   "name": "portfolio-nuxt",
   "compatibility_date": "2026-12-08",
+  "routes": [{ "pattern": "danishrashidin.com", "custom_domain": true }],
   "d1_databases": [
     {
       "binding": "DB",
