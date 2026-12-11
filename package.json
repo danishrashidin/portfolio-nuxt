@@ -15,6 +15,8 @@
     "dev": "nuxt dev --host 127.0.0.1",
     "build": "nuxt build",
     "typecheck": "nuxt typecheck",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
     "postinstall": "nuxt prepare",
     "preview:worker": "wrangler dev --local --ip 127.0.0.1",
     "deploy:check": "wrangler deploy --dry-run",
