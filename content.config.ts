@@ -36,6 +36,9 @@ export default defineContentConfig({
         headline: z.string(), intro: z.string(), email: z.string(), github: z.string(), linkedin: z.string(),
         portrait: image().optional(),
         selectedPaths: z.array(z.string()),
+        strengths: z.array(z.object({
+          title: z.string(), detail: z.string(), evidence: z.array(z.string()).min(1),
+        })).optional(),
       }),
     }),
     skills: defineCollection({

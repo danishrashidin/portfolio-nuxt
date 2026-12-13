@@ -17,5 +17,27 @@
   "selectedPaths": [
     "/projects/carmine",
     "/projects/carmineui"
+  ],
+  "strengths": [
+    {
+      "title": "Leads front-end work from plan to maintenance",
+      "detail": "Plans tasks, documents architecture and reviews the team's code.",
+      "evidence": ["/projects/carmine"]
+    },
+    {
+      "title": "Builds shared foundations",
+      "detail": "Turned components copied across three apps into one typed library, documented in Storybook.",
+      "evidence": ["/projects/carmineui", "/projects/carmine"]
+    },
+    {
+      "title": "Makes failures traceable",
+      "detail": "Wrote an Apollo Link that sends the failing GraphQL query and variables to Sentry.",
+      "evidence": ["/projects/sentry-apollo-graphql-link", "/projects/carmine"]
+    },
+    {
+      "title": "Makes the stack decisions on his own",
+      "detail": "Chose SSR for the public calculator's SEO, an SPA for its admin, and role-based access for admins.",
+      "evidence": ["/projects/qmncteams"]
+    }
   ]
 }
