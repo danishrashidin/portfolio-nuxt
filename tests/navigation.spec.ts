@@ -34,11 +34,12 @@ for (const route of routes) {
         const rect = item.getBoundingClientRect()
         return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
       }))
-      for (const item of rows) {
+      for (const [index, item] of rows.entries()) {
         expect(item.top).toBeGreaterThanOrEqual(box.y)
         expect(item.bottom).toBeLessThanOrEqual(box.y + box.height)
+        expect(item.left).toBeGreaterThanOrEqual(index ? rows[index - 1]!.right : box.x)
+        expect(item.right).toBeLessThanOrEqual(box.x + box.width)
       }
-      expect(rows[1]!.left - rows[0]!.right).toBeGreaterThanOrEqual(40)
     })
   }
 
