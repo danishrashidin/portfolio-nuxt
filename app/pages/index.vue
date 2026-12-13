@@ -11,6 +11,7 @@ if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value
 
 const contents = computed(() => profile.value && projects.value && arrangeProjects(projects.value, profile.value.selectedPaths))
+const hasMoreWork = computed(() => !!contents.value?.remaining.length)
 useSeoMeta({
   title: () => `${profile.value?.name} — ${profile.value?.role}`,
   description: () => profile.value?.intro,
@@ -34,7 +35,7 @@ useSeoMeta({
               <span aria-hidden="true" class="icon-[lucide--mail] shrink-0"></span>
               Email me
             </a>
-            <a href="#inside" class="group inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-light/5 px-4 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 motion-safe:transition-transform motion-safe:active:scale-[0.97] sm:px-6">
+            <a href="#inside" class="pill-feedback group inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-light/5 px-4 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 sm:px-6">
               See the work
               <span aria-hidden="true" class="arrow-feedback icon-[lucide--arrow-down] shrink-0 [--arrow-offset:0_2px]"></span>
             </a>
@@ -44,14 +45,19 @@ useSeoMeta({
       <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-10 lg:space-y-36 lg:px-[3rem] lg:pt-16">
         <WorkingWithMe v-if="projects" :start-year="profile.startYear" :strengths="profile.strengths" :projects="projects" />
         <FeaturedProjects v-if="contents.selected.length" id="inside" tabindex="-1" :projects="contents.selected" />
-        <section :id="contents.selected.length ? undefined : 'inside'" aria-labelledby="more-work-heading" tabindex="-1">
-          <SectionHeading id="more-work-heading">More of my work</SectionHeading>
-          <ProjectList v-if="contents.remaining.length" :projects="contents.remaining" heading="h3" reveal class="mt-10" />
-          <NuxtLink to="/projects" class="group mt-6 inline-flex min-h-[3rem] items-center gap-2 rounded-inner bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">
+        <component
+          :is="hasMoreWork ? 'section' : 'div'"
+          :id="contents.selected.length ? undefined : 'inside'"
+          :aria-labelledby="hasMoreWork ? 'more-work-heading' : undefined"
+          :tabindex="contents.selected.length ? undefined : -1"
+        >
+          <SectionHeading v-if="hasMoreWork" id="more-work-heading">More of my work</SectionHeading>
+          <ProjectList v-if="hasMoreWork" :projects="contents.remaining" heading="h3" reveal class="mt-10" />
+          <NuxtLink to="/projects" :class="{ 'mt-6': hasMoreWork }" class="pill-feedback group inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">
             Explore all {{ contents.total }} projects
             <span aria-hidden="true" class="arrow-feedback icon-[lucide--arrow-right] shrink-0"></span>
           </NuxtLink>
-        </section>
+        </component>
         <ContactCard :profile="profile" />
       </div>
     </main>

@@ -15,7 +15,7 @@ wrangler.jsonc      Worker config
 ## Edit content
 
 - A project is `content/projects/<slug>.md`; the filename is its URL. Keep a published filename when changing a title so bookmarks keep working. Numeric filenames are reserved for the four legacy addresses in `nuxt.config.ts`.
-- `selectedPaths` in `content/profile.json` picks the homepage projects. Removing one does not remove it from the archive.
+- `selectedPaths` in `content/profile.json` picks the homepage projects. Removing one does not remove it from All projects.
 - Locally, `pnpm dev` opens Studio from the button at the lower left and saves straight to the files. It needs no GitHub sign-in or D1 credentials. Do not expose the dev server to the Internet. Commit content and media together.
 
 ## Run
