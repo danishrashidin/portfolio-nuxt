@@ -7,12 +7,14 @@ import { expectProjectImage } from './project-image'
 
 const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'tagline' | 'cover' | 'caption' | 'parts' | 'contributions' | 'skills' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
-  profile: Pick<Collections['profile'], 'name' | 'role' | 'location' | 'headline' | 'intro' | 'email' | 'github' | 'linkedin' | 'portrait' | 'selectedPaths'>
+  profile: Pick<Collections['profile'], 'name' | 'role' | 'location' | 'headline' | 'intro' | 'email' | 'github' | 'linkedin' | 'portrait' | 'selectedPaths' | 'strengths'>
   skills: Pick<Collections['skills'], 'items'>
 }
 
 const selected = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!)
 const remaining = entries.filter(entry => !profile.selectedPaths.includes(entry.path))
+const workingWithMe = (page: Page) => page.getByRole('region', { name: 'Working with me', exact: true })
+const strengthItems = (page: Page) => workingWithMe(page).getByRole('list', { name: 'Strengths', exact: true }).getByRole('listitem')
 const featuredProjects = (page: Page) => page.getByRole('region', { name: 'Featured projects', exact: true })
 const moreWork = (page: Page) => page.getByRole('region', { name: 'More of my work', exact: true })
 const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
@@ -32,6 +34,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(scroll).toBe(0)
     expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(width >= 960 ? height - 1 : 0)
+    if (profile.strengths?.length) {
+      const introBox = (await intro.boundingBox())!
+      const workingBox = (await workingWithMe(page).boundingBox())!
+      expect(workingBox.y).toBeGreaterThanOrEqual(introBox.y + introBox.height)
+      expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(workingBox.y + workingBox.height)
+    }
     if (width >= 960) {
       for (const entry of entries) {
         for (const link of await page.getByRole('main').getByRole('link', { name: entry.title, exact: true }).all()) {
@@ -100,7 +108,7 @@ test('More of my work lists only unselected projects and links to the complete c
 for (const javaScriptEnabled of [false, true]) {
   test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
     test.use({ javaScriptEnabled })
-    test('Tab follows the projects and contact in visual order on phone and wide screens', async ({ page }) => {
+    test('Tab follows Strengths, projects and contact in visual order on phone and wide screens', async ({ page }) => {
       for (const width of [390, 959, 960, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await page.goto('/')
@@ -119,6 +127,9 @@ for (const javaScriptEnabled of [false, true]) {
             expect(box.y).toBeGreaterThanOrEqual(previous.bottom)
           }
         }
+        const evidenceStops = profile.strengths?.flatMap(({ evidence }, index) => evidence.map(path =>
+          strengthItems(page).nth(index).getByRole('link', { name: entries.find(entry => entry.path === path)!.title, exact: true }),
+        )) ?? []
         const cardStops = selected.flatMap(entry => {
           const card = featuredCard(page, entry.title)
           return [
@@ -133,7 +144,7 @@ for (const javaScriptEnabled of [false, true]) {
           if (await row.locator('summary').count()) rowStops.push(row.locator('summary'))
         }
         await page.getByRole('link', { name: 'See the work', exact: true }).focus()
-        for (const stop of [...cardStops, ...rowStops, exploreAll(page), contactCard(page).getByRole('link', { name: profile.email, exact: true })]) {
+        for (const stop of [...evidenceStops, ...cardStops, ...rowStops, exploreAll(page), contactCard(page).getByRole('link', { name: profile.email, exact: true })]) {
           await page.keyboard.press('Tab')
           await expect(stop).toBeFocused()
         }
@@ -356,6 +367,34 @@ test.describe('the screenshot wall', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  test('Working with me shows each Strength and opens its evidence write-ups', async ({ page }) => {
+    await page.goto('/')
+    const working = workingWithMe(page)
+    if (!profile.strengths?.length) {
+      await expect(working).toHaveCount(0)
+      return
+    }
+
+    await expect(working.getByText('What I bring to a team, and the projects that show it.', { exact: true })).toBeVisible()
+    const items = strengthItems(page)
+    await expect(items).toHaveCount(profile.strengths.length)
+    for (const [index, strength] of profile.strengths.entries()) {
+      const group = items.nth(index)
+      await expect(group.getByRole('heading', { name: strength.title, exact: true })).toBeVisible()
+      await expect(group.getByText(strength.detail, { exact: true })).toBeVisible()
+      await expect(group.getByText('Seen in', { exact: true })).toBeVisible()
+      const links = group.getByRole('link')
+      await expect(links).toHaveText(strength.evidence.map(path => entries.find(entry => entry.path === path)!.title))
+      for (const [i, path] of strength.evidence.entries()) {
+        await expect(links.nth(i)).toHaveAttribute('href', path)
+      }
+    }
+
+    const path = profile.strengths[0]!.evidence[0]!
+    await items.first().getByRole('link').first().click()
+    await expect(page).toHaveURL(new URL(path, page.url()).href)
+  })
+
   test('the introduction opens natively and All projects is reachable from More of my work', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByText(profile.intro, { exact: true })).toBeVisible()
