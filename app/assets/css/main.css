@@ -3,6 +3,7 @@
 /* Hallmark · answered F6 · figure titles are project names, not numerical columns. */
 /* Hallmark · dismissed 28a · selected screenshots begin below the complete cover; the opening viewport contains only text. */
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 /* Until the pages are rebuilt in utilities, the old rules sit in the components layer: above Preflight, below utilities. */
 @import "./legacy.css" layer(components);
 
@@ -106,6 +107,54 @@
   text-decoration-line: none;
   white-space: nowrap;
   @variant hover { background-color: var(--color-accent-hi); }
+}
+
+/* Rendered Markdown on the dark page: the typography plugin's colours, type and spacing come from the Dusk tokens. Use as `prose prose-dusk`;
+   the extra class selector is what lets these values win over `.prose`, whichever of the two the build emits first. */
+@utility prose-dusk {
+  &.prose {
+    --tw-prose-body: var(--color-ink-2);
+    --tw-prose-headings: var(--color-ink);
+    --tw-prose-lead: var(--color-ink-2);
+    --tw-prose-links: var(--color-accent);
+    --tw-prose-bold: var(--color-ink);
+    --tw-prose-counters: var(--color-muted);
+    --tw-prose-bullets: var(--color-muted);
+    --tw-prose-hr: var(--color-rule);
+    --tw-prose-quotes: var(--color-ink);
+    --tw-prose-quote-borders: var(--color-rule);
+    --tw-prose-captions: var(--color-muted);
+    --tw-prose-kbd: var(--color-ink);
+    --tw-prose-kbd-shadows: var(--color-rule);
+    --tw-prose-code: var(--color-ink);
+    --tw-prose-pre-code: var(--color-ink-2);
+    --tw-prose-pre-bg: var(--color-paper-2);
+    --tw-prose-th-borders: var(--color-rule);
+    --tw-prose-td-borders: var(--color-rule);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
+  & :is(p, ul, ol) { margin-block: var(--spacing-4); }
+  & p { text-wrap: pretty; }
+  & li { margin-block: var(--spacing-2); }
+  & :is(h1, h2, h3, h4) { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.022em; line-height: 1.15; text-wrap: balance; }
+  & h2 { margin-block: var(--spacing-16) var(--spacing-4); font-size: 2rem; }
+  & h3 { margin-block: var(--spacing-10) var(--spacing-2); font-size: 1.5rem; }
+  & h4 { margin-block: var(--spacing-10) var(--spacing-2); font-size: 1.25rem; }
+  & :is(h1, h2, h3, h4) a { color: inherit; font-weight: inherit; text-decoration: none; }
+  & a { text-underline-offset: 0.22em; }
+  /* A targeted heading takes the signal colour and a bar beside it, so colour is not the only mark. */
+  & :is(h1, h2, h3, h4):target {
+    margin-inline-start: calc(-1 * (var(--spacing-4) + 2px));
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: 2px solid var(--color-accent);
+    color: var(--color-accent);
+  }
+  & img { margin-block: var(--spacing-6); border-radius: var(--radius-inner); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-light) 10%, transparent); }
 }
 
 @font-face {
