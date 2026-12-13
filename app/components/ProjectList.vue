@@ -24,7 +24,7 @@ defineProps<{ projects: ProjectRow[]; showArchiveLink?: boolean }>()
       </li>
     </ol>
     <NuxtLink v-if="showArchiveLink" to="/projects" class="mt-1 flex items-center gap-2 rounded-inner bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">
-      Browse the archive
+      Browse all projects
       <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0"></span>
     </NuxtLink>
   </div>
