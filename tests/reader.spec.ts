@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
 import { arrangeProjects } from '../app/utils/arrangeProjects'
+import { expectProjectImage } from './project-image'
 
 const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'tagline' | 'cover' | 'caption' | 'parts' | 'contributions' | 'skills' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
@@ -11,8 +12,7 @@ const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL
 }
 
 const selected = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!)
-// The first selected project with parts is shown as a tour of them; the others sit on bone panels.
-const tour = selected.find(entry => entry.parts?.length)
+const tour = selected[0]?.parts?.length ? selected[0] : undefined
 const parts = tour?.parts ?? []
 
 for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
@@ -27,7 +27,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
       scrollWidth: document.documentElement.scrollWidth,
       viewportWidth: document.documentElement.clientWidth,
     }))
-    if (width >= 960) expect(measure.insideTop).toBeGreaterThanOrEqual(height - 1)
+    if (width >= 960 && selected.length) expect(measure.insideTop).toBeGreaterThanOrEqual(height - 1)
     else expect(measure.insideTop).toBeLessThan(height)
     expect(measure.scrollWidth).toBe(measure.viewportWidth)
     const nav = (await page.getByRole('navigation', { name: 'Site navigation' }).boundingBox())!
@@ -44,7 +44,9 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await action.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/#inside$/)
-    await expect(page.locator('#inside')).toBeFocused()
+    const target = page.getByRole('region', { name: selected.length ? 'Selected work' : 'Projects', exact: true })
+    await expect(target).toHaveAttribute('id', 'inside')
+    await expect(target).toBeFocused()
   })
 }
 
@@ -78,15 +80,40 @@ test.describe('the Projects list', () => {
     await page.goto('/')
     await expect(page.locator('[data-project-index]')).toHaveCount(1)
     const list = (await page.locator('[data-project-index]').boundingBox())!
-    const selected = (await page.locator('[data-selected-work]').boundingBox())!
-    expect(list.y).toBeGreaterThanOrEqual(selected.y + selected.height - 1)
+    const preceding = selected.length ? page.getByRole('region', { name: 'Selected work' }) : page.getByRole('region', { name: 'Introduction' })
+    const box = (await preceding.boundingBox())!
+    expect(list.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
   })
 })
+
+for (const javaScriptEnabled of [false, true]) {
+  test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
+    test.use({ javaScriptEnabled })
+    test('Tab follows the layout on both sides of the breakpoint', async ({ page }) => {
+      await page.goto('/')
+      for (const width of [959, 960]) {
+        await page.setViewportSize({ width, height: 800 })
+        const list = page.locator('[data-project-index]')
+        const work = page.getByRole('region', { name: 'Selected work' })
+        const listFirst = width >= 960 || !selected.length
+        await page.getByRole('link', { name: 'See the work', exact: true }).focus()
+        await page.keyboard.press('Tab')
+        await expect((listFirst ? list : work).locator(':focus')).toHaveCount(1)
+        if (!selected.length) continue
+        const last = listFirst ? page.getByRole('link', { name: 'Browse the archive' }) : work.locator('a:visible, button:visible, summary:visible').last()
+        await last.focus()
+        await page.keyboard.press('Tab')
+        await expect((listFirst ? work : list).locator(':focus')).toHaveCount(1)
+      }
+    })
+  })
+}
 
 test('the selected sheets follow the profile selection; scope links open the cited project section', async ({ page }) => {
   await page.goto('/#inside')
   const featured = page.locator('[data-selected-work] figure h3 a')
-  await expect(page.locator('[data-selected-work]')).toHaveCount(profile.selectedPaths.length ? 1 : 0)
+  await expect(page.locator('[data-selected-work]')).toHaveCount(selected.length ? 1 : 0)
+  await expect(page.locator('[data-selected-work]').getByRole('button')).toHaveCount(parts.length)
   expect(await featured.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(profile.selectedPaths)
   const cited = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!).find(entry => entry.scope)
   if (!cited) return
@@ -103,18 +130,18 @@ test('the selected sheets follow the profile selection; scope links open the cit
 })
 
 test.describe('the lead project tour', () => {
-  test.skip(!tour, 'No selected project has parts.')
+  test.skip(!tour, 'The lead Selected project has no parts.')
   const appButton = (page: Page, name: string, pressed?: boolean) => page.getByRole('button', { name, exact: true, pressed })
   const screenshot = (page: Page, part: (typeof parts)[number]) => page.locator(`[data-selected-work] img[src="${part.screenshot.src}"]`)
-  // A click before the page has hydrated does nothing, so choose again until the app is marked.
-  const choose = (page: Page, part: (typeof parts)[number], how: 'pointer' | 'keyboard') => expect(async () => {
-    if (how === 'pointer') await appButton(page, part.name).click()
+  const choose = async (page: Page, part: (typeof parts)[number], how: 'pointer' | 'keyboard') => {
+    const button = appButton(page, part.name)
+    if (how === 'pointer') await button.click()
     else {
-      await appButton(page, part.name).focus()
+      await button.focus()
       await page.keyboard.press('Space')
     }
-    await expect(appButton(page, part.name, true)).toBeVisible({ timeout: 500 })
-  }).toPass({ timeout: 10_000 })
+    await expect(appButton(page, part.name, true)).toBeVisible()
+  }
 
   test('opens on the first app: its screenshot and line show and it is marked chosen', async ({ page }) => {
     await page.goto('/')
@@ -137,7 +164,7 @@ test.describe('the lead project tour', () => {
         await choose(page, part, how)
         await expect(screenshot(page, part)).toBeVisible()
         await expect(screenshot(page, part)).toHaveAttribute('alt', part.screenshot.alt)
-        await expect(page.locator(`[data-selected-work] picture:has(img[src="${part.screenshot.src}"]) source`)).toHaveAttribute('srcset', part.screenshot.src.replace(/\.png$/, '.webp'))
+        await expectProjectImage(screenshot(page, part), part.screenshot.src)
         await expect(page.getByText(part.line, { exact: true })).toBeVisible()
         for (const other of parts.filter(candidate => candidate !== part)) {
           await expect(appButton(page, other.name, false)).toBeVisible()
@@ -148,9 +175,9 @@ test.describe('the lead project tour', () => {
   }
 })
 
-test('selected projects without parts sit on a panel with their cover and the caption under it', async ({ page }) => {
-  const panels = selected.filter(entry => !entry.parts?.length)
-  test.skip(!panels.length, 'Every selected project has parts.')
+test('every selected project outside the lead tour has a cover panel and its supplied caption', async ({ page }) => {
+  const panels = selected.filter(entry => entry !== tour)
+  test.skip(!panels.length, 'No supporting panels in this selection.')
   await page.goto('/')
   for (const entry of panels) {
     const figure = page.locator('[data-selected-work] figure').filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
@@ -170,12 +197,17 @@ test.describe('below the selected work', () => {
   const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
 
   test('the lead project’s contributions list its heading and rows, with a link to its write-up', async ({ page }) => {
-    test.skip(!lead?.contributions, 'The lead selected project has no contributions.')
     await page.goto('/')
-    const block = page.getByRole('region', { name: lead!.contributions!.heading, exact: true })
-    await expect(block.getByRole('term')).toHaveText(lead!.contributions!.items.map(item => item.label))
-    await expect(block.getByRole('definition')).toHaveText(lead!.contributions!.items.map(item => item.detail))
-    await expect(block.getByRole('link')).toHaveAttribute('href', lead!.path)
+    const link = page.getByRole('link', { name: 'Read the write-up', exact: true })
+    if (!lead?.contributions) {
+      await expect(link).toHaveCount(0)
+      await expect(page.locator('main dl')).toHaveCount(0)
+      return
+    }
+    const block = page.getByRole('region', { name: lead.contributions.heading, exact: true })
+    await expect(block.getByRole('term')).toHaveText(lead.contributions.items.map(item => item.label))
+    await expect(block.getByRole('definition')).toHaveText(lead.contributions.items.map(item => item.detail))
+    await expect(block.getByRole('link', { name: 'Read the write-up', exact: true })).toHaveAttribute('href', lead.path)
   })
 
   test('the contact card holds the portrait, role, city, a large mail link, GitHub and LinkedIn', async ({ page }) => {
@@ -184,6 +216,7 @@ test.describe('below the selected work', () => {
     const card = contactCard(page)
     await expect(card.getByText('GitHub and LinkedIn have the rest.', { exact: true })).toBeVisible()
     if (profile.portrait) await expect(card.getByRole('img', { name: profile.portrait.alt, exact: true })).toHaveAttribute('src', profile.portrait.src)
+    else await expect(card.getByRole('img')).toHaveCount(0)
     await expect(card.getByRole('heading', { level: 3, name: profile.name, exact: true })).toBeVisible()
     await expect(card.getByText(`${profile.role}, ${profile.location}`, { exact: true })).toBeVisible()
     const email = card.getByRole('link', { name: profile.email, exact: true })
@@ -224,7 +257,7 @@ test.describe('below the selected work', () => {
       const tops = await page.evaluate(heading => {
         const top = (element: Element | null | undefined) => element!.getBoundingClientRect().top
         return {
-          selected: top(document.querySelector('[data-selected-work]')),
+          selected: document.querySelector('[data-selected-work]')?.getBoundingClientRect().top ?? null,
           contributions: heading ? top([...document.querySelectorAll('h2')].find(item => item.textContent === heading)) : null,
           card: top(document.getElementById('profile')),
           footer: top(document.querySelector('footer')),
@@ -286,14 +319,18 @@ test('each archive link opens its own write-up, cover, technologies and supplied
 })
 
 test.describe('the screenshot wall', () => {
-  test('is decorative and shows every project cover and part screenshot', async ({ page }) => {
+  test('is decorative and includes each cover, part and inline write-up image once', async ({ page }) => {
     await page.goto('/')
     expect(await page.locator('[data-wall]').evaluate(wall => wall.closest('[aria-hidden="true"]') !== null)).toBe(true)
-    const shown = await page.locator('[data-wall] img').evaluateAll(images => images.map(image => image.getAttribute('src')))
+    const images = page.locator('[data-wall] img')
+    const shown = await images.evaluateAll(elements => elements.map(image => image.getAttribute('src')!))
     const expected = new Set(entries.flatMap(entry => [entry.cover.src, ...(entry.parts ?? []).map(part => part.screenshot.src)]))
+    for (const [index, src] of shown.entries()) await expectProjectImage(images.nth(index), src)
+    for (const entry of entries) {
+      await page.goto(entry.path)
+      for (const src of await page.locator('[data-project-body] img').evaluateAll(images => images.map(image => image.getAttribute('src')!))) expected.add(src)
+    }
     expect(shown.sort()).toEqual([...expected].sort())
-    const webp = await page.locator('[data-wall] picture source').evaluateAll(sources => sources.map(source => `${source.getAttribute('type')} ${source.getAttribute('srcset')}`))
-    expect(webp.sort()).toEqual([...expected].map(src => `image/webp ${src.replace(/\.png$/, '.webp')}`).sort())
   })
 
   test('drifts about 8% over 48 seconds when motion is allowed', async ({ page }) => {
@@ -327,10 +364,15 @@ test.describe('without JavaScript', () => {
     expect(links.sort()).toEqual(entries.map(entry => entry.path).sort())
   })
   test('the lead project lists every app and shows the first app’s screenshot', async ({ page }) => {
-    test.skip(!tour, 'No selected project has parts.')
+    test.skip(!tour, 'The lead Selected project has no parts.')
     await page.goto('/')
     await expect(page.locator(`[data-selected-work] img[src="${parts[0]!.screenshot.src}"]`)).toBeVisible()
-    await expect(page.getByText(parts[0]!.line, { exact: true })).toBeVisible()
-    for (const part of parts) await expect(page.locator('[data-selected-work]').getByText(part.name, { exact: true })).toBeVisible()
+    const work = page.getByRole('region', { name: 'Selected work' })
+    await expect(work.getByRole('button')).toHaveCount(0)
+    for (const [index, part] of parts.entries()) {
+      await expect(work.getByText(part.name, { exact: true })).toBeVisible()
+      await expect(work.getByText(part.line, { exact: true })).toBeVisible()
+      if (index) await expect(work.locator(`img[src="${part.screenshot.src}"]`).first()).toBeHidden()
+    }
   })
 })

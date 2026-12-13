@@ -72,7 +72,7 @@ test('the skip link on the home page leaves the selected work below the navigati
   await page.goto('/')
   await page.getByRole('link', { name: 'Skip to the work', exact: true }).focus()
   await page.keyboard.press('Enter')
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+  await expect(page.locator('#inside')).toBeFocused()
   const nav = (await page.getByRole('navigation', { name: 'Site navigation' }).boundingBox())!
   const target = (await page.locator('#inside').boundingBox())!
   expect(target.y).toBeGreaterThanOrEqual(nav.y + nav.height)

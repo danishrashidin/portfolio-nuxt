@@ -3,7 +3,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { readContent } from './scripts/content'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
-const { projects } = readContent(root)
+const { projects, projectImages } = readContent(root)
 const studioOnly = { prerender: false, cache: false, headers: { 'cache-control': 'private, no-store' } } as const
 // Legacy addresses from the previous portfolio; permanent, never derived from content.
 const legacy = (slug: string) => ({ redirect: { to: `/projects/${slug}`, statusCode: 301 }, prerender: false } as const)
@@ -12,6 +12,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
   srcDir: 'app/',
   css: ['~/assets/css/main.css'],
+  appConfig: { projectImages },
   app: {
     head: {
       htmlAttrs: { lang: 'en', class: 'scheme-dark overflow-x-clip bg-paper' },

@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
 import { publishedCount } from '../app/utils/publishedCount'
+import { expectProjectImage } from './project-image'
 
 const { projects: entries } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
@@ -33,7 +34,7 @@ test.describe('the Project archive', () => {
   test('introduces itself with the published count and without the retired notebook wording', async ({ page }) => {
     await page.goto('/projects')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project archive')
-    await expect(page.getByText(`${entries.length} published projects.`, { exact: true })).toBeVisible()
+    await expect(page.getByText(entries.length === 1 ? '1 published project.' : `${entries.length} published projects.`, { exact: true })).toBeVisible()
     expect(await page.locator('body').innerText()).not.toMatch(/notebook/i)
   })
 
@@ -97,8 +98,7 @@ test.describe('a write-up', () => {
       await expect(page.getByRole('link', { name: 'Visit project', exact: true })).toHaveCount(entry.liveUrl ? 1 : 0)
       await expect(page.getByRole('link', { name: 'View source', exact: true })).toHaveCount(entry.sourceUrl ? 1 : 0)
       const frame = page.locator('article figure').filter({ has: page.locator('img[data-project-cover]') })
-      await expect(frame.locator('picture source[type="image/webp"]')).toHaveAttribute('srcset', entry.cover.src.replace(/\.png$/, '.webp'))
-      await expect(frame.locator('img[data-project-cover]')).toHaveAttribute('src', entry.cover.src)
+      await expectProjectImage(frame.locator('img[data-project-cover]'), entry.cover.src)
       if (entry.caption) await expect(frame.locator('figcaption')).toHaveText(entry.caption)
     }
   })
@@ -166,7 +166,7 @@ test.describe('a write-up', () => {
       const column = (await body.boundingBox())!
       for (const image of await body.locator('img').all()) {
         await expect(image).toHaveAttribute('alt', /\S/)
-        expect(await image.evaluate(element => (element as HTMLImageElement).complete && (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+        await expectProjectImage(image, (await image.getAttribute('src'))!)
         expect((await image.boundingBox())!.width).toBeLessThanOrEqual(column.width)
       }
       const measure = await body.locator('p').first().evaluate(paragraph => {

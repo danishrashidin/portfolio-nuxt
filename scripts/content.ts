@@ -6,6 +6,7 @@ import { toString } from 'mdast-util-to-string'
 import { parse } from 'yaml'
 
 export interface Image { src: string; alt: string; width: number; height: number }
+export type ProjectImages = Record<string, { width?: number; height?: number; webp?: string }>
 
 export interface Project {
   path: string
@@ -53,6 +54,7 @@ function checkMedia(root: string, src: unknown, owner: string) {
   if (!statSync(join(root, 'public', pathname), { throwIfNoEntry: false })?.isFile()) {
     throw new Error(`${owner}: missing media ${src}`)
   }
+  return src
 }
 
 function checkImage(root: string, image: Partial<Image> | undefined, owner: string, what: string) {
@@ -67,7 +69,7 @@ function* descendants(node: MarkdownNode): Generator<MarkdownNode> {
   if ('children' in node) for (const child of node.children) yield* descendants(child)
 }
 
-function checkMarkdown(root: string, project: Project) {
+function checkMarkdown(root: string, project: Project, inlineImages: Set<string>) {
   const tree = fromMarkdown(project.body)
   const definitions = new Map<string, string>()
   const references: string[] = []
@@ -75,7 +77,7 @@ function checkMarkdown(root: string, project: Project) {
   const slugger = project.scope ? new GithubSlugger() : null
   let cited = false
   for (const node of descendants(tree)) {
-    if (node.type === 'image') checkMedia(root, node.url, project.path)
+    if (node.type === 'image') inlineImages.add(checkMedia(root, node.url, project.path))
     else if (node.type === 'definition' && !definitions.has(node.identifier)) definitions.set(node.identifier, node.url)
     else if (node.type === 'imageReference') references.push(node.identifier)
     else if (node.type === 'heading' && slugger) {
@@ -86,11 +88,11 @@ function checkMarkdown(root: string, project: Project) {
       if (`#${id}` === citation) cited = true
     }
   }
-  for (const ref of references) checkMedia(root, definitions.get(ref), project.path)
+  for (const ref of references) inlineImages.add(checkMedia(root, definitions.get(ref), project.path))
   if (project.scope && !cited) throw new Error(`${project.path}: missing scope heading for anchor ${citation}`)
 }
 
-function readProject(root: string, file: string): Project {
+function readProject(root: string, file: string, inlineImages: Set<string>): Project {
   const slug = file.slice(0, -3)
   if (/^\d+$/.test(slug) || slug === 'index') throw new Error(`Reserved project filename: ${file}`)
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error(`Use a lowercase, hyphen-separated project slug: ${file}`)
@@ -104,12 +106,12 @@ function readProject(root: string, file: string): Project {
   checkImage(root, data.cover, path, 'cover')
   data.parts?.forEach((part: { screenshot?: Partial<Image> } | null, i: number) => checkImage(root, part?.screenshot, `${path} part ${i + 1}`, 'screenshot'))
   const project = { ...data, path, body: source.slice(frontmatter[0].length) }
-  checkMarkdown(root, project)
+  checkMarkdown(root, project, inlineImages)
   return project
 }
 
 /** Reads and validates every project, the profile and the skills; the build fails on a broken reference. */
-export function readContent(root: string): { projects: Project[]; profile: Profile; skills: Skills } {
+export function readContent(root: string) {
   const content = join(root, 'content')
   const profile: Profile = JSON.parse(readFileSync(join(content, 'profile.json'), 'utf8'))
   if (profile.portrait !== undefined) checkImage(root, profile.portrait, 'profile.json', 'portrait')
@@ -119,7 +121,8 @@ export function readContent(root: string): { projects: Project[]; profile: Profi
     unique(skillSlugs, slug, 'skill slug')
     if (iconUrl && !/^https?:\/\//i.test(iconUrl)) checkMedia(root, iconUrl, slug)
   }
-  const projects = readdirSync(join(content, 'projects')).filter(file => file.endsWith('.md')).sort().map(file => readProject(root, file))
+  const inlineImages = new Set<string>()
+  const projects = readdirSync(join(content, 'projects')).filter(file => file.endsWith('.md')).sort().map(file => readProject(root, file, inlineImages))
   for (const project of projects) {
     for (const skill of project.skills) {
       if (!skillSlugs.has(skill)) throw new Error(`${project.path}: unknown skill ${skill}`)
@@ -132,5 +135,21 @@ export function readContent(root: string): { projects: Project[]; profile: Profi
     unique(selected, path, 'selected project')
     if (!paths.has(path)) throw new Error(`Unknown selected project: ${path}`)
   }
-  return { projects, profile, skills }
+  // Keep the wall and picture sources in the build, not in a homepage query for article bodies.
+  const projectImages: ProjectImages = {}
+  for (const { cover, parts } of projects) {
+    for (const { src, width, height } of [cover, ...(parts ?? []).map(part => part.screenshot)]) {
+      projectImages[src] = { width, height }
+    }
+  }
+  for (const src of inlineImages) projectImages[src] ??= {}
+  for (const [src, image] of Object.entries(projectImages)) {
+    const path = src.split(/[?#]/, 1)[0]!
+    if (!/\.png$/i.test(path)) continue
+    const sibling = path.slice(0, -4) + '.webp'
+    if (statSync(join(root, 'public', decodeURIComponent(sibling)), { throwIfNoEntry: false })?.isFile()) {
+      image.webp = sibling + src.slice(path.length)
+    }
+  }
+  return { projects, profile, skills, projectImages }
 }

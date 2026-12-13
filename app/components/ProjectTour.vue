@@ -4,6 +4,8 @@ import type { SelectedProject } from '~/utils/types'
 const props = defineProps<{ project: SelectedProject }>()
 const parts = computed(() => props.project.parts ?? [])
 const chosen = ref(0)
+const interactive = ref(false)
+onMounted(() => { interactive.value = true })
 </script>
 
 <template>
@@ -13,11 +15,12 @@ const chosen = ref(0)
       <p class="mt-4 max-w-[36ch] text-[1.1875rem] text-muted">{{ project.description }}</p>
       <ol class="mt-10 border-t border-rule">
         <li v-for="(part, index) in parts" :key="part.name" class="border-b border-rule">
-          <button type="button" :aria-pressed="index === chosen" class="group flex min-h-[3rem] w-full items-center gap-4 py-3 text-left font-medium text-ink-2 hover:text-ink aria-pressed:text-ink" @click="chosen = index">
+          <button v-if="interactive" type="button" :aria-pressed="index === chosen" class="group flex min-h-[3rem] w-full items-center gap-4 py-3 text-left font-medium text-ink-2 hover:text-ink aria-pressed:text-ink" @click="chosen = index">
             <span aria-hidden="true" class="size-2 shrink-0 rounded-full group-aria-pressed:bg-accent" />
             {{ part.name }}
           </button>
-          <p v-if="index === chosen" class="-mt-2 pb-4 pl-6 text-[0.9375rem] text-muted">{{ part.line }}</p>
+          <span v-else class="block py-3 pl-6 font-medium text-ink-2">{{ part.name }}</span>
+          <p v-if="!interactive || index === chosen" class="-mt-2 pb-4 pl-6 text-[0.9375rem] text-muted">{{ part.line }}</p>
         </li>
       </ol>
     </div>
@@ -25,7 +28,7 @@ const chosen = ref(0)
     <figure class="glass rounded-card p-3">
       <div class="grid">
         <div v-for="(part, index) in parts" :key="part.name" class="col-start-1 row-start-1 self-center" :class="{ invisible: index !== chosen }">
-          <ProjectImage :image="part.screenshot" class="h-auto w-full rounded-inner" loading="lazy" decoding="async" />
+          <ProjectImage v-bind="part.screenshot" class="h-auto w-full rounded-inner" loading="lazy" decoding="async" />
         </div>
       </div>
       <figcaption class="px-2 pb-1 pt-3">

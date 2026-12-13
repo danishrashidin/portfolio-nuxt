@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ProjectImage from '~/components/ProjectImage.vue'
+
 definePageMeta({ key: route => route.path })
 const path = useRoute().path
 const [{ data: profile, error: profileError }, { data: project, error: projectError }, { data: skills, error: skillsError }] = await Promise.all([
@@ -37,7 +39,7 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
           </nav>
         </header>
         <figure class="glass mt-10 rounded-card p-3 lg:mt-16">
-          <ProjectImage :image="project.cover" data-project-cover class="w-full rounded-inner" />
+          <ProjectImage v-bind="project.cover" data-project-cover class="w-full rounded-inner" />
           <figcaption v-if="project.caption" class="px-2 pb-1 pt-3 text-[0.9375rem] text-muted">{{ project.caption }}</figcaption>
         </figure>
         <div class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
@@ -50,7 +52,7 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
               </ul>
             </section>
           </aside>
-          <ContentRenderer data-project-body :value="project" class="prose min-w-0 lg:col-start-1 lg:row-start-1" />
+          <ContentRenderer data-project-body :value="project" :components="{ img: ProjectImage }" class="prose min-w-0 lg:col-start-1 lg:row-start-1" />
         </div>
       </article>
     </main>
