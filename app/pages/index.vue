@@ -19,7 +19,6 @@ useSeoMeta({
 
 <template>
   <main v-if="profile && contents">
-    <a class="skip-link" href="#inside">Skip to the notebook</a>
     <ProfileCover :profile="profile" />
     <div id="inside" class="inside" tabindex="-1">
       <span class="bookmark" data-bookmark aria-hidden="true" />
