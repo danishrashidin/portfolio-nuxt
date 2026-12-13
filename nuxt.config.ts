@@ -12,6 +12,12 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
   srcDir: 'app/',
   css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { lang: 'en', class: 'scheme-dark overflow-x-clip bg-paper' },
+      bodyAttrs: { class: 'overflow-x-clip bg-paper font-body text-ink-2' },
+    },
+  },
   vite: { plugins: [tailwindcss()] },
   modules: [
     '@nuxt/content',

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ProjectRow } from '~/utils/types'
 
-defineProps<{ projects: ProjectRow[] }>()
+defineProps<{ projects: ProjectRow[]; showArchiveLink?: boolean }>()
 const status = (project: ProjectRow) => project.liveUrl ? 'Live site' : project.sourceUrl ? 'Open source' : ''
 </script>
 
@@ -15,9 +15,12 @@ const status = (project: ProjectRow) => project.liveUrl ? 'Live site' : project.
           <p class="text-[0.8125rem] leading-snug text-muted">{{ project.tagline || project.description }}</p>
         </div>
         <span v-if="status(project)" class="col-start-2 row-start-2 inline-flex items-center gap-2 text-[0.8125rem] text-muted before:h-[0.4375rem] before:w-3 before:-translate-y-0.5 before:-rotate-45 before:border-b-[1.5px] before:border-l-[1.5px] before:border-accent @md:col-start-3 @md:row-start-1">{{ status(project) }}</span>
-        <span v-if="project.scope" class="col-start-3 row-span-2 row-start-1 whitespace-nowrap text-right tabular-nums text-ink @md:col-start-4 @md:row-span-1">{{ project.scope.value }} <small class="text-[0.8125rem] text-muted">{{ project.scope.unit }}</small></span>
+        <ScopeNote
+          v-if="project.scope" compact :scope="project.scope" :path="project.path" :title="project.title"
+          class="col-start-3 row-span-2 row-start-1 open:col-span-full open:row-span-1 open:row-start-3 @md:not-open:col-start-4 @md:not-open:row-span-1"
+        />
       </li>
     </ol>
-    <NuxtLink to="/projects" class="mt-1 block rounded-inner bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">Browse the archive</NuxtLink>
+    <NuxtLink v-if="showArchiveLink" to="/projects" class="mt-1 block rounded-inner bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">Browse the archive</NuxtLink>
   </div>
 </template>

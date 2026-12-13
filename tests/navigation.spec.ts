@@ -43,6 +43,7 @@ for (const route of routes) {
   }
 
   test(`${route.name}: the navigation stays in place while the page scrolls`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 568 })
     await page.goto(route.path)
     const nav = page.getByRole('navigation', { name: 'Site navigation' })
     const before = (await nav.boundingBox())!
@@ -100,8 +101,12 @@ test('Wix Madefor is self-hosted, swapped in and fetched once per file', async (
   ])
   expect(faces.every(face => face.display === 'swap')).toBe(true)
   expect(faces.filter(face => face.loaded).map(face => face.name)).toEqual(expect.arrayContaining(['Wix Madefor Text 500', 'Wix Madefor Text 600']))
-  expect(new Set(requested).size).toBe(requested.length)
-  expect(new Set(requested.map(url => new URL(url).origin))).toEqual(new Set([new URL(baseURL!).origin]))
+  expect(requested.sort()).toEqual([
+    'wix-madefor-display-latin-500-normal',
+    'wix-madefor-text-latin-400-normal',
+    'wix-madefor-text-latin-500-normal',
+    'wix-madefor-text-latin-600-normal',
+  ].map(font => new URL(`/fonts/${font}.woff2`, baseURL).href))
   const preloaded = await page.locator('head link[rel="preload"][as="font"]').evaluateAll(links => links.map(link => (link as HTMLLinkElement).href))
-  expect(preloaded.sort()).toEqual(requested.sort())
+  expect(preloaded.sort()).toEqual(requested)
 })

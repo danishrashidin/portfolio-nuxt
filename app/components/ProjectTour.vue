@@ -13,7 +13,7 @@ const chosen = ref(0)
       <p class="mt-4 max-w-[36ch] text-[1.1875rem] text-muted">{{ project.description }}</p>
       <ol class="mt-10 border-t border-rule">
         <li v-for="(part, index) in parts" :key="part.name" class="border-b border-rule">
-          <button type="button" :aria-pressed="index === chosen" class="group flex w-full items-center gap-4 py-4 text-left font-medium text-ink-2 hover:text-ink aria-pressed:text-ink" @click="chosen = index">
+          <button type="button" :aria-pressed="index === chosen" class="group flex min-h-[3rem] w-full items-center gap-4 py-3 text-left font-medium text-ink-2 hover:text-ink aria-pressed:text-ink" @click="chosen = index">
             <span aria-hidden="true" class="size-2 shrink-0 rounded-full group-aria-pressed:bg-accent" />
             {{ part.name }}
           </button>
