@@ -1,6 +1,7 @@
 ---
 title: "Carmine"
 description: "A used-car marketplace suite with full-fledged back-office webapp"
+tagline: "Used-car marketplace and back office"
 cover:
   src: "/media/projects/carmine-marketplace.png"
   alt: "CarMine’s “Sell your car with ease” homepage, with the vehicle valuation form beside a car."
@@ -18,11 +19,49 @@ skills:
   - hasura
   - websocket
 liveUrl: "https://carmine.my"
-featureHeading: "Behind the used-car marketplace"
+featureHeading: "Carmine, across three apps"
 caption: "The marketplace’s valuation form is the public face of Carmine. I led the front-end work across the marketplace, Admin and Bidding."
+parts:
+  - name: "Marketplace"
+    line: "Used-car catalogue, bookmarks and appointment booking."
+    screenshot:
+      src: "/media/projects/carmine-marketplace.png"
+      alt: "CarMine’s “Sell your car with ease” homepage, with the vehicle valuation form beside a car."
+      width: 2510
+      height: 1466
+  - name: "Admin"
+    line: "Full management features, from users to bidding."
+    screenshot:
+      src: "/media/projects/carmine-admin.png"
+      alt: "Carmine Admin dashboard for users, appointments and vehicle sales"
+      width: 1842
+      height: 950
+  - name: "Bidding"
+    line: "Real-time bidding on listed vehicles, with bid approvals and histories."
+    screenshot:
+      src: "/media/projects/carmine-bidding.png"
+      alt: "Carmine Bidding history with vehicle listings and bid prices"
+      width: 1848
+      height: 952
+contributions:
+  heading: "What the lead role covered"
+  items:
+    - label: "Leading the team"
+      detail: "Planning, task management, architecture docs and code review"
+    - label: "Building the apps"
+      detail: "Vue 3, TypeScript, Pinia and Tailwind, from start to maintenance"
+    - label: "Shared libraries"
+      detail: "CarmineUI and client-auth, typed and reused across projects"
+    - label: "Real-time data"
+      detail: "GraphQL integrations and WebSockets"
+    - label: "Platform services"
+      detail: "Auth0, Sentry error monitoring and Prismic CMS"
+    - label: "Past the front end"
+      detail: "Schema changes alongside the backend, with Hasura and Google Cloud Functions"
 scope:
   value: 3
   label: "connected web apps"
+  unit: "apps"
   basis: "The marketplace handles listings and bookings. Carmine Admin manages the back office, and Carmine Bidding handles live vehicle bids."
   sourceAnchor: "#what-is-it"
 ---

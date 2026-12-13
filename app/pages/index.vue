@@ -5,7 +5,7 @@ const [{ data: profile, error: profileError }, { data: projects, error: projectE
   useProfile(),
   useAsyncData('home-project-summaries', () => queryCollection('projects')
     .order('title', 'ASC')
-    .select('path', 'title', 'description', 'scope', 'featureHeading', 'cover', 'caption').all()),
+    .select('path', 'title', 'description', 'tagline', 'scope', 'featureHeading', 'cover', 'caption', 'parts', 'contributions').all()),
 ])
 if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value

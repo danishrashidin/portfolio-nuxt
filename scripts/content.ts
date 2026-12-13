@@ -5,23 +5,29 @@ import { fromMarkdown } from 'mdast-util-from-markdown'
 import { toString } from 'mdast-util-to-string'
 import { parse } from 'yaml'
 
+export interface Image { src: string; alt: string; width: number; height: number }
+
 export interface Project {
   path: string
   title: string
   description: string
   body: string
-  cover: { src: string; alt: string; width: number; height: number }
+  cover: Image
   skills: string[]
   liveUrl?: string
   sourceUrl?: string
   featureHeading?: string
   caption?: string
-  scope?: { value: number; label: string; basis: string; sourceAnchor: string }
+  tagline?: string
+  parts?: Array<{ name: string; line: string; screenshot: Image }>
+  contributions?: { heading: string; items: Array<{ label: string; detail: string }> }
+  scope?: { value: number; unit?: string; label: string; basis: string; sourceAnchor: string }
 }
 
 export interface Profile {
   name: string; role: string; location: string; startYear: number
   headline: string; intro: string; email: string; github: string; linkedin: string
+  portrait?: Image
   selectedPaths: string[]
 }
 
@@ -47,6 +53,13 @@ function checkMedia(root: string, src: unknown, owner: string) {
   if (!statSync(join(root, 'public', pathname), { throwIfNoEntry: false })?.isFile()) {
     throw new Error(`${owner}: missing media ${src}`)
   }
+}
+
+function checkImage(root: string, image: Partial<Image> | undefined, owner: string, what: string) {
+  if (!image?.alt || ![image.width, image.height].every(n => Number.isSafeInteger(n) && n! > 0)) {
+    throw new Error(`${owner}: expected ${what} alt text and positive integer dimensions`)
+  }
+  checkMedia(root, image.src, owner)
 }
 
 function* descendants(node: MarkdownNode): Generator<MarkdownNode> {
@@ -88,10 +101,8 @@ function readProject(root: string, file: string): Project {
   const data = parse(frontmatter[1]!, { schema: 'core' })
   if (data?.path !== undefined && data.path !== path) throw new Error(`${file}: cannot override filename-derived path with ${data.path}`)
   if (!data?.title || !data.description || !Array.isArray(data.skills)) throw new Error(`${file}: expected title, description and ordered skills`)
-  if (!data.cover?.alt || ![data.cover.width, data.cover.height].every(n => Number.isSafeInteger(n) && n > 0)) {
-    throw new Error(`${file}: expected cover alt text and positive integer dimensions`)
-  }
-  checkMedia(root, data.cover.src, path)
+  checkImage(root, data.cover, path, 'cover')
+  data.parts?.forEach((part: { screenshot?: Partial<Image> } | null, i: number) => checkImage(root, part?.screenshot, `${path} part ${i + 1}`, 'screenshot'))
   const project = { ...data, path, body: source.slice(frontmatter[0].length) }
   checkMarkdown(root, project)
   return project
@@ -101,6 +112,7 @@ function readProject(root: string, file: string): Project {
 export function readContent(root: string): { projects: Project[]; profile: Profile; skills: Skills } {
   const content = join(root, 'content')
   const profile: Profile = JSON.parse(readFileSync(join(content, 'profile.json'), 'utf8'))
+  if (profile.portrait !== undefined) checkImage(root, profile.portrait, 'profile.json', 'portrait')
   const skills: Skills = JSON.parse(readFileSync(join(content, 'skills.json'), 'utf8'))
   const skillSlugs = new Set<string>()
   for (const { slug, iconUrl } of skills.items) {
