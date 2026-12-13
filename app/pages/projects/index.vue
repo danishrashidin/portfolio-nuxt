@@ -14,9 +14,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="profile && projects" class="page-width">
-    <a class="skip-link" href="#main-content">Skip to the projects</a>
-    <ProfileMasthead :name="profile.name" :email="profile.email" />
+  <div v-if="projects" class="page-width pt-16">
     <main id="main-content" class="sheet" tabindex="-1">
       <h1 class="sheet-title">Project archive</h1>
       <p class="archive-intro">{{ projects.length }} published {{ projects.length === 1 ? 'entry' : 'entries' }} in this notebook.</p>

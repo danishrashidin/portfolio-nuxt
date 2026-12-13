@@ -22,9 +22,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="profile && project && skills" class="page-width">
-    <a class="skip-link" href="#main-content">Skip to the project</a>
-    <ProfileMasthead :name="profile.name" :email="profile.email" archive-link />
+  <div v-if="project && skills" class="page-width pt-16">
     <main id="main-content" tabindex="-1">
       <article>
         <header class="article-header">

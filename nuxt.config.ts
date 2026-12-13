@@ -1,4 +1,5 @@
 import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
 import { readContent } from './scripts/content'
 
 const root = fileURLToPath(new URL('.', import.meta.url))
@@ -11,6 +12,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-08',
   srcDir: 'app/',
   css: ['~/assets/css/main.css'],
+  vite: { plugins: [tailwindcss()] },
   modules: [
     '@nuxt/content',
     ['nuxt-studio', {

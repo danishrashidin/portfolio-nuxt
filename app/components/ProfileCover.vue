@@ -6,8 +6,7 @@ defineProps<{ profile: Profile }>()
 
 <template>
   <section class="cover" aria-label="Notebook cover">
-    <div class="page-width cover-layout">
-      <ProfileMasthead :name="profile.name" :email="profile.email" cover />
+    <div class="page-width cover-layout pt-16">
       <h1 class="cover-title">{{ profile.headline }}</h1>
       <div class="cover-footer">
         <span class="cover-rule" data-cover-rule aria-hidden="true" />
