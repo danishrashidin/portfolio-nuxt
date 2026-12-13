@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
+import { publishedCount } from '../app/utils/publishedCount'
 
 const { projects: entries } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
@@ -22,6 +23,11 @@ const contrastBetween = (page: Page, a: string, b: string) => page.evaluate(([fi
   const [light, dark] = [luminance(first!), luminance(second!)].sort((x, y) => y - x)
   return (light! + 0.05) / (dark! + 0.05)
 }, [a, b] as const)
+
+test('the archive counts one project in the singular', () => {
+  expect(publishedCount(1)).toBe('1 published project.')
+  expect(publishedCount(4)).toBe('4 published projects.')
+})
 
 test.describe('the Project archive', () => {
   test('introduces itself with the published count and without the retired notebook wording', async ({ page }) => {

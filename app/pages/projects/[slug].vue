@@ -41,7 +41,7 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
           <figcaption v-if="project.caption" class="px-2 pb-1 pt-3 text-[0.9375rem] text-muted">{{ project.caption }}</figcaption>
         </figure>
         <div class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-          <aside v-if="project.scope || project.skills.length" aria-label="Project facts" class="glass self-start rounded-card p-6 lg:col-start-2 lg:row-start-1">
+          <aside v-if="project.scope || project.skills.length" class="glass self-start rounded-card p-6 lg:col-start-2 lg:row-start-1">
             <ScopeNote v-if="project.scope" :scope="project.scope" :path="project.path" :title="project.title" />
             <section v-if="project.skills.length" aria-labelledby="technologies-title" :class="{ 'mt-6': project.scope }">
               <h2 id="technologies-title" class="font-body text-[0.9375rem] font-medium text-muted">Technologies</h2>
