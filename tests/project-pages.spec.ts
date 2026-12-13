@@ -6,8 +6,10 @@ import { publishedCount } from '../app/utils/publishedCount'
 import { expectProjectImage } from './project-image'
 
 const { projects: entries } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
-  projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
+  projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl' | 'parts' | 'contributions'>[]
 }
+
+const appTour = (page: Page) => page.getByRole('region', { name: 'App tour', exact: true })
 
 // Contrast of two CSS colours, resolved to sRGB by the browser itself (WCAG 2 relative luminance).
 const contrastBetween = (page: Page, a: string, b: string) => page.evaluate(([first, second]) => {
@@ -203,3 +205,99 @@ test.describe('a write-up', () => {
     }
   })
 })
+
+test('a write-up shows only its own app tour and contributions between the cover and the article text', async ({ page }) => {
+  for (const entry of entries) {
+    await page.goto(entry.path)
+    const tour = appTour(page)
+    const sections = []
+    if (entry.parts?.length) {
+      await expect(tour.getByRole('button')).toHaveText(entry.parts.map(part => part.name))
+      sections.push(tour)
+    } else {
+      await expect(tour).toHaveCount(0)
+    }
+    for (const { contributions } of entries) {
+      if (!contributions) continue
+      const section = page.getByRole('region', { name: contributions.heading, exact: true })
+      if (contributions === entry.contributions) {
+        await expect(section.getByRole('term')).toHaveText(contributions.items.map(item => item.label))
+        await expect(section.getByRole('definition')).toHaveText(contributions.items.map(item => item.detail))
+        await expect(section.getByRole('link')).toHaveCount(0)
+        sections.push(section)
+      } else {
+        await expect(section).toHaveCount(0)
+      }
+    }
+    for (const section of sections) {
+      const cover = (await page.locator('img[data-project-cover]').boundingBox())!
+      const body = (await page.locator('[data-project-body]').boundingBox())!
+      const box = (await section.boundingBox())!
+      expect(box.y).toBeGreaterThanOrEqual(cover.y + cover.height)
+      expect(box.y + box.height).toBeLessThanOrEqual(body.y)
+    }
+  }
+})
+
+for (const { title, path, parts } of entries) {
+  if (!parts?.length) continue
+
+  test.describe(`the ${title} app tour`, () => {
+    const appButton = (page: Page, name: string, pressed?: boolean) => appTour(page).getByRole('button', { name, exact: true, pressed })
+    const screenshot = (page: Page, part: (typeof parts)[number]) => appTour(page).getByRole('img', { name: part.screenshot.alt, exact: true })
+    const line = (page: Page, part: (typeof parts)[number]) => appTour(page).getByText(part.line, { exact: true })
+
+    test('opens on the first app: its screenshot and description show and it is marked chosen', async ({ page }) => {
+      await page.goto(path)
+      const [first, ...others] = parts
+      await expect(appButton(page, first!.name, true)).toBeVisible()
+      await expectProjectImage(screenshot(page, first!), first!.screenshot.src)
+      await expect(line(page, first!)).toBeVisible()
+      for (const part of others) {
+        await expect(appButton(page, part.name, false)).toBeVisible()
+        await expect(screenshot(page, part)).toBeHidden()
+        await expect(line(page, part)).toBeHidden()
+      }
+    })
+
+    for (const how of ['pointer', 'keyboard'] as const) {
+      test(`choosing an app by ${how} updates its description and screenshot without resizing the frame`, async ({ page }) => {
+        await page.goto(path)
+        const frame = appTour(page).getByRole('figure')
+        await expect(frame).toBeVisible()
+        const height = (await frame.boundingBox())!.height
+        for (const part of [...parts.slice(1), parts[0]!]) {
+          const button = appButton(page, part.name)
+          if (how === 'pointer') await button.click()
+          else {
+            await button.focus()
+            await page.keyboard.press('Space')
+          }
+          await expect(appButton(page, part.name, true)).toBeVisible()
+          await expectProjectImage(screenshot(page, part), part.screenshot.src)
+          await expect(line(page, part)).toBeVisible()
+          expect((await frame.boundingBox())!.height).toBeCloseTo(height, 0)
+          for (const other of parts.filter(candidate => candidate !== part)) {
+            await expect(appButton(page, other.name, false)).toBeVisible()
+            await expect(screenshot(page, other)).toBeHidden()
+            await expect(line(page, other)).toBeHidden()
+          }
+        }
+      })
+    }
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false })
+      test('lists every app and description and shows the first app’s screenshot', async ({ page }) => {
+        await page.goto(path)
+        await expect(appTour(page).getByRole('button')).toHaveCount(0)
+        await expect(screenshot(page, parts[0]!)).toBeVisible()
+        for (const [index, part] of parts.entries()) {
+          await expect(appTour(page).getByText(part.name, { exact: true })).toBeVisible()
+          await expect(line(page, part)).toBeVisible()
+          if (index) await expect(screenshot(page, part)).toBeHidden()
+        }
+      })
+    })
+  })
+}

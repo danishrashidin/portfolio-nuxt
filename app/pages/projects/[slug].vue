@@ -48,6 +48,8 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
           <ProjectImage v-bind="project.cover" data-project-cover class="w-full rounded-inner" />
           <figcaption v-if="project.caption" class="px-2 pb-1 pt-3 text-[0.9375rem] text-muted">{{ project.caption }}</figcaption>
         </figure>
+        <ProjectTour v-if="project.parts?.length" :parts="project.parts" :heading="project.featureHeading || 'App tour'" class="mt-16" />
+        <ProjectContributions v-if="project.contributions" :contributions="project.contributions" class="mt-16" />
         <div class="mt-16 grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-10 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
           <aside v-if="project.scope || project.skills.length" class="glass self-start rounded-card p-6 lg:col-start-2 lg:row-start-1">
             <ScopeNote v-if="project.scope" :scope="project.scope" :path="project.path" :title="project.title" />
