@@ -12,6 +12,14 @@ const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL
 }
 
 const selected = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!)
+const remaining = entries.filter(entry => !profile.selectedPaths.includes(entry.path))
+const featuredProjects = (page: Page) => page.getByRole('region', { name: 'Featured projects', exact: true })
+const moreWork = (page: Page) => page.getByRole('region', { name: 'More of my work', exact: true })
+const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
+const exploreAll = (page: Page) => moreWork(page).getByRole('link', { name: `Explore all ${entries.length} projects`, exact: true })
+
+const featuredCard = (page: Page, title: string) => featuredProjects(page).getByRole('article')
+  .filter({ has: page.getByRole('link', { name: title, exact: true }) })
 
 for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
   test(`the introduction is the first screen at ${width} × ${height}`, async ({ page }) => {
@@ -20,17 +28,32 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     const intro = page.getByRole('region', { name: 'Introduction' })
     const action = intro.getByRole('link', { name: 'See the work', exact: true })
-    const measure = await page.evaluate(() => ({
-      insideTop: document.getElementById('inside')!.getBoundingClientRect().top,
-      scrollWidth: document.documentElement.scrollWidth,
-      viewportWidth: document.documentElement.clientWidth,
-    }))
-    if (width >= 960 && selected.length) expect(measure.insideTop).toBeGreaterThanOrEqual(height - 1)
-    else expect(measure.insideTop).toBeLessThan(height)
-    expect(measure.scrollWidth).toBe(measure.viewportWidth)
+    const target = selected.length ? featuredProjects(page) : moreWork(page)
+    const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(scroll).toBe(0)
+    expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(width >= 960 ? height - 1 : 0)
+    if (width >= 960) {
+      for (const entry of entries) {
+        for (const link of await page.getByRole('main').getByRole('link', { name: entry.title, exact: true }).all()) {
+          expect((await link.boundingBox())!.y).toBeGreaterThanOrEqual(height)
+        }
+      }
+    }
     const nav = (await page.getByRole('navigation', { name: 'Site navigation' }).boundingBox())!
     const headline = intro.getByRole('heading', { level: 1 })
     await expect(headline).toHaveText(profile.headline)
+    const name = intro.getByText(profile.name, { exact: true })
+    await expect(name).toBeInViewport()
+    if (profile.portrait) {
+      const portrait = intro.getByRole('img', { name: profile.portrait.alt, exact: true })
+      await expect(portrait).toBeInViewport()
+      await expect(portrait).toHaveAttribute('src', profile.portrait.src)
+      const portraitBox = (await portrait.boundingBox())!
+      const nameBox = (await name.boundingBox())!
+      expect(portraitBox.x + portraitBox.width).toBeLessThanOrEqual(nameBox.x)
+      expect(nameBox.y).toBeGreaterThanOrEqual(portraitBox.y)
+      expect((await headline.boundingBox())!.y).toBeGreaterThanOrEqual(portraitBox.y + portraitBox.height)
+    }
     for (const visible of [headline, intro.getByText(profile.intro, { exact: true }), action]) {
       const box = (await visible.boundingBox())!
       expect(box.y).toBeGreaterThanOrEqual(nav.y + nav.height)
@@ -42,89 +65,107 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await action.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/#inside$/)
-    const target = page.getByRole('region', { name: selected.length ? 'Selected work' : 'Projects', exact: true })
-    await expect(target).toHaveAttribute('id', 'inside')
+    await expect(target).toBeFocused()
+    await page.goto('/')
+    await page.getByRole('link', { name: 'Skip to the work', exact: true }).focus()
+    await page.keyboard.press('Enter')
     await expect(target).toBeFocused()
   })
 }
 
-test.describe('the Projects list', () => {
-  test('sits beside the introduction on a wide screen and lists every published project with its facts', async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 })
-    await page.goto('/')
-    const list = page.locator('[data-project-index]')
-    await expect(list).toHaveCount(1)
-    const intro = (await page.getByRole('region', { name: 'Introduction' }).getByRole('heading', { level: 1 }).boundingBox())!
-    const box = (await list.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(intro.x + intro.width)
-    expect(box.y + box.height).toBeLessThanOrEqual(800)
-    const hrefs = await list.locator('li h2 a').evaluateAll(links => links.map(link => link.getAttribute('href')))
-    expect(hrefs).toEqual(entries.map(entry => entry.path))
-    for (const entry of entries) {
-      const row = page.locator('[data-project-index] li').filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
-      await expect(row).toContainText(entry.tagline || entry.description)
-      const status = entry.liveUrl ? 'Live site' : entry.sourceUrl ? 'Open source' : null
-      for (const word of ['Live site', 'Open source']) {
-        if (word === status) await expect(row).toContainText(word)
-        else await expect(row).not.toContainText(word)
-      }
-      if (entry.scope) await expect(row).toContainText(`${entry.scope.value} ${entry.scope.unit ?? ''}`.trim())
+test('More of my work lists only unselected projects and links to the complete collection', async ({ page }) => {
+  await page.goto('/')
+  const more = moreWork(page)
+  await expect(more.getByRole('list')).toHaveCount(remaining.length ? 1 : 0)
+  const rows = more.getByRole('listitem')
+  await expect(rows).toHaveCount(remaining.length)
+  const hrefs = await rows.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))
+  expect(hrefs.sort()).toEqual(remaining.map(entry => entry.path).sort())
+  for (const entry of remaining) {
+    const row = rows.filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
+    await expect(row).toContainText(entry.tagline || entry.description)
+    const status = entry.liveUrl ? 'Live site' : entry.sourceUrl ? 'Open source' : null
+    for (const word of ['Live site', 'Open source']) {
+      if (word === status) await expect(row).toContainText(word)
+      else await expect(row).not.toContainText(word)
     }
-    await expect(page.getByRole('link', { name: 'Browse all projects', exact: true })).toHaveAttribute('href', '/projects')
-  })
-
-  test('renders after the selected work on a phone, as the one list on the page', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
-    await expect(page.locator('[data-project-index]')).toHaveCount(1)
-    const list = (await page.locator('[data-project-index]').boundingBox())!
-    const preceding = selected.length ? page.getByRole('region', { name: 'Selected work' }) : page.getByRole('region', { name: 'Introduction' })
-    const box = (await preceding.boundingBox())!
-    expect(list.y).toBeGreaterThanOrEqual(box.y + box.height - 1)
-  })
+    if (entry.scope) await expect(row).toContainText(`${entry.scope.value} ${entry.scope.unit || entry.scope.label}`)
+  }
+  await expect(exploreAll(page)).toHaveAttribute('href', '/projects')
 })
 
 for (const javaScriptEnabled of [false, true]) {
   test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
     test.use({ javaScriptEnabled })
-    test('Tab follows the layout on both sides of the breakpoint', async ({ page }) => {
-      await page.goto('/')
-      for (const width of [959, 960]) {
+    test('Tab follows the projects and contact in visual order on phone and wide screens', async ({ page }) => {
+      for (const width of [390, 959, 960, 1280]) {
         await page.setViewportSize({ width, height: 800 })
-        const list = page.locator('[data-project-index]')
-        const work = page.getByRole('region', { name: 'Selected work' })
-        const listFirst = width >= 960 || !selected.length
+        await page.goto('/')
+        const work = featuredProjects(page)
+        const more = moreWork(page)
+        const cards = work.getByRole('article')
+        const boxes = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
+        for (const [index, box] of boxes.entries()) {
+          if (!index) continue
+          const previous = boxes[index - 1]!
+          if (width >= 960 && index % 2) {
+            expect(box.x).toBeGreaterThanOrEqual(previous.right)
+            expect(box.y).toBeCloseTo(previous.y, 0)
+          } else {
+            expect(box.x).toBeCloseTo(boxes[0]!.x, 0)
+            expect(box.y).toBeGreaterThanOrEqual(previous.bottom)
+          }
+        }
+        const cardStops = selected.flatMap(entry => {
+          const card = featuredCard(page, entry.title)
+          return [
+            card.getByRole('link', { name: entry.title, exact: true }),
+            ...(entry.scope ? [card.locator('summary')] : []),
+            card.getByRole('link', { name: 'Read the write-up', exact: true }),
+          ]
+        })
+        const rowStops = []
+        for (const row of await more.getByRole('listitem').all()) {
+          rowStops.push(row.getByRole('link'))
+          if (await row.locator('summary').count()) rowStops.push(row.locator('summary'))
+        }
         await page.getByRole('link', { name: 'See the work', exact: true }).focus()
-        await page.keyboard.press('Tab')
-        await expect((listFirst ? list : work).locator(':focus')).toHaveCount(1)
-        if (!selected.length) continue
-        const last = listFirst ? page.getByRole('link', { name: 'Browse all projects' }) : work.locator('a:visible, button:visible, summary:visible').last()
-        await last.focus()
-        await page.keyboard.press('Tab')
-        await expect((listFirst ? work : list).locator(':focus')).toHaveCount(1)
+        for (const stop of [...cardStops, ...rowStops, exploreAll(page), contactCard(page).getByRole('link', { name: profile.email, exact: true })]) {
+          await page.keyboard.press('Tab')
+          await expect(stop).toBeFocused()
+        }
       }
     })
   })
 }
 
-test('Selected project figures follow Profile order; Scope figure links open the cited project section', async ({ page }) => {
-  await page.goto('/#inside')
-  const work = page.getByRole('region', { name: 'Selected work', exact: true })
-  const featured = work.getByRole('figure').getByRole('link')
+test('Featured projects follow Profile order and describe the size of the selection', async ({ page }) => {
+  await page.goto('/')
+  const work = featuredProjects(page)
   await expect(work).toHaveCount(selected.length ? 1 : 0)
-  expect(await featured.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual(profile.selectedPaths)
-  const cited = selected.find(entry => entry.scope)
-  if (!cited) return
-  const figure = work.getByRole('figure').filter({ has: page.getByRole('link', { name: cited.title, exact: true }) })
-  const details = figure.locator('details')
-  await details.locator('summary').focus()
-  await page.keyboard.press('Enter')
-  await expect(details).toHaveJSProperty('open', true)
-  const source = details.getByRole('link')
-  await expect(source).toHaveAttribute('href', cited.path + cited.scope!.sourceAnchor)
-  await source.click()
-  await expect(page.locator('article h1')).toHaveText(cited.title)
-  await expect(page.locator(':target')).toBeVisible()
+  const links = work.getByRole('link', { name: 'Read the write-up', exact: true })
+  expect(await links.evaluateAll(anchors => anchors.map(link => link.getAttribute('href')))).toEqual(profile.selectedPaths)
+  if (selected.length) {
+    await expect(work.getByText(selected.length === 1 ? "The project I'd start with." : `${selected.length} projects I'd start with.`, { exact: true })).toBeVisible()
+  }
+})
+
+test('the Featured project Scope figures open their cited write-up headings', async ({ page }) => {
+  const cited = selected.filter(entry => entry.scope)
+  test.skip(!cited.length, 'No Selected project has a Scope figure.')
+  for (const entry of cited) {
+    await page.goto('/#inside')
+    const scope = entry.scope!
+    const details = featuredCard(page, entry.title).locator('details')
+    await expect(details.locator('summary')).toHaveText(`${scope.value} ${scope.label}`)
+    await details.locator('summary').focus()
+    await page.keyboard.press('Enter')
+    const source = details.getByRole('link', { name: `Read the ${entry.title} notes`, exact: true })
+    await expect(source).toHaveAttribute('href', entry.path + scope.sourceAnchor)
+    await source.click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.title)
+    await expect(page.locator(':target')).toBeVisible()
+  }
 })
 
 test('the homepage has no app tour controls or contributions', async ({ page }) => {
@@ -140,26 +181,27 @@ test('the homepage has no app tour controls or contributions', async ({ page }) 
   }
 })
 
-test('every Selected project has a cover and its supplied caption', async ({ page }) => {
+test('every Featured project has the same write-up actions, summary and cover treatment', async ({ page }) => {
   test.skip(!selected.length, 'No Selected projects.')
   await page.goto('/')
-  const figures = page.getByRole('region', { name: 'Selected work', exact: true }).getByRole('figure')
   for (const entry of selected) {
-    const figure = figures.filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
-    const cover = figure.getByRole('img', { name: entry.cover.alt, exact: true })
+    const card = featuredCard(page, entry.title)
+    await expect(card.getByRole('link', { name: entry.title, exact: true })).toHaveAttribute('href', entry.path)
+    await expect(card.getByRole('link', { name: 'Read the write-up', exact: true })).toHaveAttribute('href', entry.path)
+    await expect(card.getByText(entry.tagline || entry.description, { exact: true })).toBeVisible()
+    const cover = card.getByRole('img', { name: entry.cover.alt, exact: true })
+    await expect(card.locator('summary')).toHaveCount(entry.scope ? 1 : 0)
     await expect(cover).toBeVisible()
     await expect(cover).toHaveAttribute('src', entry.cover.src)
     if (!entry.caption) continue
-    const caption = figure.getByText(entry.caption, { exact: true })
+    const caption = card.getByText(entry.caption, { exact: true })
     await expect(caption).toBeVisible()
     const coverBox = (await cover.boundingBox())!
     expect((await caption.boundingBox())!.y).toBeGreaterThanOrEqual(coverBox.y + coverBox.height)
   }
 })
 
-test.describe('below the selected work', () => {
-  const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
-
+test.describe('the contact card and footer', () => {
   test('the contact card holds the portrait, role, city, a large mail link, GitHub and LinkedIn', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
@@ -201,19 +243,22 @@ test.describe('below the selected work', () => {
   })
 
   for (const [width, height] of [[390, 844], [1280, 800]] as const) {
-    test(`the page runs from Selected work to the contact card and footer at ${width} × ${height}`, async ({ page }) => {
+    test(`the introduction, project sections, contact and footer follow reading order at ${width} × ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto('/')
-      const tops = await page.evaluate(() => {
-        const top = (element: Element | null | undefined) => element!.getBoundingClientRect().top
-        return {
-          selected: document.querySelector('[data-selected-work]')?.getBoundingClientRect().top ?? null,
-          card: top(document.getElementById('profile')),
-          footer: top(document.querySelector('footer')),
-        }
-      })
-      const order = Object.values(tops).filter(top => top !== null)
-      expect(order).toEqual([...order].sort((a, b) => a - b))
+      const sections = [
+        page.getByRole('region', { name: 'Introduction', exact: true }),
+        ...(selected.length ? [featuredProjects(page)] : []),
+        moreWork(page),
+        contactCard(page),
+        page.getByRole('contentinfo'),
+      ]
+      let previousBottom = 0
+      for (const section of sections) {
+        const { y, height } = (await section.boundingBox())!
+        expect(y).toBeGreaterThanOrEqual(previousBottom - 1)
+        previousBottom = y + height
+      }
       const footer = page.getByRole('contentinfo')
       await expect(footer).toContainText(`${profile.name}, ${profile.location}`)
       await expect(footer).toContainText('Screens from my own projects')
@@ -235,14 +280,21 @@ for (const width of [320, 360, 480, 768, 959, 960, 1280, 1920]) {
   })
 }
 
-test('a reordered or empty selection cannot reorder or remove links to published projects', () => {
-  const archive = [{ path: '/projects/one' }, { path: '/projects/two' }, { path: '/projects/three' }]
-  const reordered = arrangeProjects(archive, ['/projects/three', '/projects/one'])
-  expect(reordered.selected.map(entry => entry.path)).toEqual(['/projects/three', '/projects/one'])
-  expect(reordered.archive.map(entry => entry.path)).toEqual(['/projects/one', '/projects/two', '/projects/three'])
-  const empty = arrangeProjects(archive, [])
-  expect(empty.selected).toEqual([])
-  expect(empty.archive.map(entry => entry.path)).toEqual(['/projects/one', '/projects/two', '/projects/three'])
+test('the homepage divides projects into Selected projects and the remaining work', () => {
+  const one = { path: '/projects/one' }
+  const two = { path: '/projects/two' }
+  const three = { path: '/projects/three' }
+  const projects = [one, two, three]
+
+  expect(arrangeProjects(projects, [three.path, one.path])).toEqual({
+    selected: [three, one], remaining: [two], total: 3,
+  })
+  expect(arrangeProjects(projects, [])).toEqual({
+    selected: [], remaining: [one, two, three], total: 3,
+  })
+  expect(arrangeProjects(projects, [three.path, two.path, one.path])).toEqual({
+    selected: [three, two, one], remaining: [], total: 3,
+  })
 })
 
 test('each link in All projects opens its write-up, cover, technologies and supplied links', async ({ page }) => {
@@ -301,14 +353,13 @@ test.describe('the screenshot wall', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
-  test('the introduction opens natively and All projects remains accessible', async ({ page }) => {
+  test('the introduction opens natively and All projects is reachable from More of my work', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByText(profile.intro, { exact: true })).toBeVisible()
     await page.getByRole('link', { name: 'See the work', exact: true }).click()
     await expect(page).toHaveURL(/\/#inside$/)
-    await page.getByRole('link', { name: 'Browse all projects', exact: true }).click()
+    await exploreAll(page).click()
     await expect(page).toHaveURL(/\/projects$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All projects')
     const links = await page.locator('[data-project-index] li h2 a').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')))
     expect(links.sort()).toEqual(entries.map(entry => entry.path).sort())
   })

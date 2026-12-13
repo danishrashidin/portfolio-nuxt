@@ -1,10 +1,14 @@
-/** Selection is a reading order, not a filter on the public index. */
-export function arrangeProjects<T extends { path: string }>(archive: T[], paths: readonly string[]) {
-  const byPath = new Map(archive.map(entry => [entry.path, entry]))
+/** Keep the Profile's selection order and the published order of the remaining projects. */
+export function arrangeProjects<T extends { path: string }>(projects: T[], paths: readonly string[]) {
+  if (!paths.length) return { selected: [], remaining: projects, total: projects.length }
+
+  const byPath = new Map<string, T>()
+  for (const project of projects) byPath.set(project.path, project)
   const selected = paths.map(path => {
-    const entry = byPath.get(path)
-    if (!entry) throw new Error(`Selected project not found: ${path}`)
-    return entry
+    const project = byPath.get(path)
+    if (!project) throw new Error(`Selected project not found: ${path}`)
+    byPath.delete(path)
+    return project
   })
-  return { archive, selected }
+  return { selected, remaining: [...byPath.values()], total: projects.length }
 }

@@ -21,11 +21,12 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 ## Capabilities and Constraints
 
 - Keep previously public projects accessible, including their existing links. A project may be useful even without a long case study.
-- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a Project from All projects.
+- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a project from All projects.
 - Every page offers Projects, About and Email me in the navigation. Projects opens All projects and marks it as the current page there. About opens the homepage’s contact card. Away from home, Danish’s name links back to the homepage.
-- The first screen introduces Danish before the Projects list: “Interfaces, and the systems behind them.” His Profile supplies the introduction; “Email me” and “See the work” are the two immediate actions. On wide screens, every public Project appears beside the introduction, with its name, destination status and Scope figure when available. On narrow screens the list follows the selected work so the work begins on the first screen.
-- Use only screenshots from Danish’s projects and his own portrait. The screenshot wall is decorative; the app tour, captions and write-ups let readers inspect the work. Use the portrait in the contact card, not a stock photograph.
-- Give every Selected project the same captioned cover treatment on the homepage, in Profile order. Put each project’s app tour and contributions on its own write-up, between the cover and the article text, when supplied.
+- The first screen introduces Danish: a small Profile portrait alongside his name above “Interfaces, and the systems behind them.” “Email me” and “See the work” are the two immediate actions. No project list shares that first row at any width.
+- Use only screenshots from Danish’s projects and his own portrait, which also appears in the contact card. The screenshot wall is decorative; app tours, captions and write-ups let readers inspect the work.
+- Give every Selected project equal weight in Featured projects, in Profile order. More of my work lists the other projects and links to the full collection, naming the published count. “See the work” goes to Featured projects, or to More of my work when nothing is selected. When every project is selected, More of my work just offers the link to All projects.
+- Put each project’s app tour and contributions on its own write-up, between the cover and the article text, when supplied.
 - Store portfolio content in Git with Nuxt Content. Danish signs in to Nuxt Studio on his own domain and publishes directly to the production branch. A successful build makes the edit public; no pull request is required.
 - Target Cloudflare Workers with Wrangler. Do not reintroduce an always-on Strapi service. A small recurring cost is acceptable only when Danish has seen its price and what it buys; no paid plan has been approved.
 
