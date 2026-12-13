@@ -321,6 +321,8 @@ test.describe('without JavaScript', () => {
     await page.getByRole('link', { name: 'See the work', exact: true }).click()
     await expect(page).toHaveURL(/\/#inside$/)
     await page.getByRole('link', { name: 'Browse the archive', exact: true }).click()
+    await expect(page).toHaveURL(/\/projects$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project archive')
     const links = await page.locator('[data-project-index] li h2 a').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')))
     expect(links.sort()).toEqual(entries.map(entry => entry.path).sort())
   })
