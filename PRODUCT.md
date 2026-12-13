@@ -21,7 +21,8 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 ## Capabilities and Constraints
 
 - Keep previously public projects accessible, including their existing links. A project may be useful even without a long case study.
-- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a Project from the Project archive.
+- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a Project from All projects.
+- Every page offers Projects, About and Email me in the navigation. Projects opens All projects and marks it as the current page there. About opens the homepage’s contact card. Away from home, Danish’s name links back to the homepage.
 - The first screen introduces Danish before the Projects list: “Interfaces, and the systems behind them.” His Profile supplies the introduction; “Email me” and “See the work” are the two immediate actions. On wide screens, every public Project appears beside the introduction, with its name, destination status and Scope figure when available. On narrow screens the list follows the selected work so the work begins on the first screen.
 - Use only screenshots from Danish’s projects and his own portrait. The screenshot wall is decorative; the app tour, captions and write-ups let readers inspect the work. Use the portrait in the contact card, not a stock photograph.
 - Give every Selected project the same captioned cover treatment on the homepage, in Profile order. Put each project’s app tour and contributions on its own write-up, between the cover and the article text, when supplied.
@@ -32,7 +33,7 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 
 The local Strapi import in `../portfolio-cms/` has four published projects: Carmine, QMNCTeams, sentry-apollo-graphql-link, and CarmineUI. All four have a cover and a written entry. There are 17 published skills and no drafts in either collection. Carmine is a used-car marketplace with a back-office application; CarmineUI is the typed Vue 3 component library Danish built for Carmine.
 
-The Carmine notes name three connected web apps: marketplace, Admin and Bidding. The QMNCTeams notes name two sites: the public calculator and its admin site. Count published entries for the archive; none of these counts measures adoption, savings or business impact.
+The Carmine notes name three connected web apps: marketplace, Admin and Bidding. The QMNCTeams notes name two sites: the public calculator and its admin site. All projects counts published entries; none of these counts measures adoption, savings or business impact.
 
 ## Product Principles
 

@@ -5,8 +5,9 @@ import { readContent } from '../scripts/content'
 import { publishedCount } from '../app/utils/publishedCount'
 import { expectProjectImage } from './project-image'
 
-const { projects: entries } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
+const { projects: entries, profile } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl' | 'parts' | 'contributions'>[]
+  profile: Pick<Collections['profile'], 'name'>
 }
 
 const appTour = (page: Page) => page.getByRole('region', { name: 'App tour', exact: true })
@@ -27,15 +28,16 @@ const contrastBetween = (page: Page, a: string, b: string) => page.evaluate(([fi
   return (light! + 0.05) / (dark! + 0.05)
 }, [a, b] as const)
 
-test('the archive counts one project in the singular', () => {
+test('All projects counts one project in the singular', () => {
   expect(publishedCount(1)).toBe('1 published project.')
   expect(publishedCount(4)).toBe('4 published projects.')
 })
 
-test.describe('the Project archive', () => {
+test.describe('All projects', () => {
   test('introduces itself with the published count and without the retired notebook wording', async ({ page }) => {
     await page.goto('/projects')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project archive')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All projects')
+    await expect(page).toHaveTitle(`All projects — ${profile.name}`)
     await expect(page.getByText(entries.length === 1 ? '1 published project.' : `${entries.length} published projects.`, { exact: true })).toBeVisible()
     expect(await page.locator('body').innerText()).not.toMatch(/notebook/i)
   })
@@ -65,7 +67,7 @@ test.describe('the Project archive', () => {
 })
 
 for (const width of [320, 390, 768, 1280, 1920]) {
-  test(`the archive and every write-up fit a ${width}px screen without sideways scrolling or clipping`, async ({ page }) => {
+  test(`All projects and every write-up fit a ${width}px screen without sideways scrolling or clipping`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const path of ['/projects', ...entries.map(entry => entry.path)]) {
       await page.goto(path)

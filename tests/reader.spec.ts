@@ -49,7 +49,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
 }
 
 test.describe('the Projects list', () => {
-  test('sits beside the introduction on a wide screen and lists every archive project with its facts', async ({ page }) => {
+  test('sits beside the introduction on a wide screen and lists every published project with its facts', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     const list = page.locator('[data-project-index]')
@@ -70,7 +70,7 @@ test.describe('the Projects list', () => {
       }
       if (entry.scope) await expect(row).toContainText(`${entry.scope.value} ${entry.scope.unit ?? ''}`.trim())
     }
-    await expect(page.getByRole('link', { name: 'Browse the archive', exact: true })).toHaveAttribute('href', '/projects')
+    await expect(page.getByRole('link', { name: 'Browse all projects', exact: true })).toHaveAttribute('href', '/projects')
   })
 
   test('renders after the selected work on a phone, as the one list on the page', async ({ page }) => {
@@ -98,7 +98,7 @@ for (const javaScriptEnabled of [false, true]) {
         await page.keyboard.press('Tab')
         await expect((listFirst ? list : work).locator(':focus')).toHaveCount(1)
         if (!selected.length) continue
-        const last = listFirst ? page.getByRole('link', { name: 'Browse the archive' }) : work.locator('a:visible, button:visible, summary:visible').last()
+        const last = listFirst ? page.getByRole('link', { name: 'Browse all projects' }) : work.locator('a:visible, button:visible, summary:visible').last()
         await last.focus()
         await page.keyboard.press('Tab')
         await expect((listFirst ? work : list).locator(':focus')).toHaveCount(1)
@@ -235,7 +235,7 @@ for (const width of [320, 360, 480, 768, 959, 960, 1280, 1920]) {
   })
 }
 
-test('a reordered or empty selection cannot reorder or remove archive links', () => {
+test('a reordered or empty selection cannot reorder or remove links to published projects', () => {
   const archive = [{ path: '/projects/one' }, { path: '/projects/two' }, { path: '/projects/three' }]
   const reordered = arrangeProjects(archive, ['/projects/three', '/projects/one'])
   expect(reordered.selected.map(entry => entry.path)).toEqual(['/projects/three', '/projects/one'])
@@ -245,7 +245,7 @@ test('a reordered or empty selection cannot reorder or remove archive links', ()
   expect(empty.archive.map(entry => entry.path)).toEqual(['/projects/one', '/projects/two', '/projects/three'])
 })
 
-test('each archive link opens its own write-up, cover, technologies and supplied links', async ({ page }) => {
+test('each link in All projects opens its write-up, cover, technologies and supplied links', async ({ page }) => {
   await page.goto('/projects')
   const listed = await page.locator('[data-project-index] li h2 a').evaluateAll(links => links.map(link => link.getAttribute('href')))
   expect(listed.sort()).toEqual(entries.map(entry => entry.path).sort())
@@ -301,14 +301,14 @@ test.describe('the screenshot wall', () => {
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
-  test('the introduction opens natively and the full archive remains accessible', async ({ page }) => {
+  test('the introduction opens natively and All projects remains accessible', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByText(profile.intro, { exact: true })).toBeVisible()
     await page.getByRole('link', { name: 'See the work', exact: true }).click()
     await expect(page).toHaveURL(/\/#inside$/)
-    await page.getByRole('link', { name: 'Browse the archive', exact: true }).click()
+    await page.getByRole('link', { name: 'Browse all projects', exact: true }).click()
     await expect(page).toHaveURL(/\/projects$/)
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project archive')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All projects')
     const links = await page.locator('[data-project-index] li h2 a').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')))
     expect(links.sort()).toEqual(entries.map(entry => entry.path).sort())
   })
