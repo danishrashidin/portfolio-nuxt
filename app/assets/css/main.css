@@ -59,6 +59,10 @@
   --spacing-36: 9rem;
 
   --breakpoint-lg: 60rem;
+
+  /* The screenshot wall's slow drift: use with motion-safe: only. */
+  --animate-drift: drift 48s linear infinite alternate;
+  @keyframes drift { to { transform: translateY(-8%); } }
 }
 
 /* Smoked glass: blur, a lit top edge and a soft shadow. A solid surface stands in where blur is unsupported or transparency is reduced. Add the radius separately. */
