@@ -6,16 +6,16 @@
 /* Hallmark · waive 44c · the wall fills the first desktop grid row · The introduction ends before the fold because the project list sits alongside it, over the same full-height wall. */
 /* Hallmark · waive 49b · citations and headings are inline links · A long project heading must reflow on a phone. Scope citations wrap with their paragraph, which opens across the list row. */
 /* Hallmark · waive 72 · the measured ranges belong to closed disclosures · Opening a Scope note expands its project row or figure; the visible text remains inside the glass. */
-/* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor the archive need filler sections. */
+/* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor All projects need filler sections. */
 /* Hallmark · waive 78 · the small heading labels a list of facts · Technologies identifies the chips beside the article, not another chapter in the project. */
-/* Hallmark · waive 79 · the screenshot wall and project cover are visual content · The introduction shares a screen with real captures; the archive ends when its published projects run out. */
+/* Hallmark · waive 79 · the screenshot wall and project cover are visual content · The introduction shares a screen with real captures; All projects ends when its published projects run out. */
 /* Hallmark · reworded "the interface is only half the story." to "Interfaces, and the systems behind them." · The Profile now introduces the work directly. */
 /* Hallmark · reworded "behind the used-car marketplace" to "Carmine, across three apps" · Selected work now opens with the app tour. */
 /* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
-/* Hallmark · dropped 4 projects in the archive, archive-heading, selected-title · The archive count moved to its own route and the selected work landmark has an accessible name. */
 /* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@plugin "@iconify/tailwind4";
 
 @theme {
   --color-*: initial;
@@ -77,6 +77,11 @@
   /* The screenshot wall's slow drift: use with motion-safe: only. */
   --animate-drift: drift 48s linear infinite alternate;
   @keyframes drift { to { transform: translateY(-8%); } }
+
+  --animate-rise-in: rise-in 260ms ease-out backwards;
+  @keyframes rise-in {
+    from { opacity: var(--rise-from-opacity, 0); translate: 0 var(--rise-distance, 12px); }
+  }
 }
 
 /* Smoked glass: blur, a lit top edge and a soft shadow. A solid surface stands in where blur is unsupported or transparency is reduced. Add the radius separately. */
@@ -120,6 +125,49 @@
   text-decoration-line: none;
   white-space: nowrap;
   @variant hover { background-color: var(--color-accent-hi); }
+  @apply pill-feedback;
+}
+
+@utility pill-feedback {
+  @variant motion-safe {
+    transition: scale 150ms ease-out;
+    &:active { scale: 0.97; }
+  }
+}
+
+/* Reveal on entry, but never fade a row containing keyboard focus. */
+@utility reveal {
+  @variant motion-safe {
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 30%) {
+      --rise-distance: 8px;
+      animation: rise-in 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+      &:focus-within { --rise-from-opacity: 1; }
+    }
+  }
+}
+
+@utility arrow-feedback {
+  @variant motion-safe {
+    transition: translate 150ms ease-out;
+    @variant group-hover { translate: var(--arrow-offset, 2px 0); }
+    @variant group-active { translate: var(--arrow-offset, 2px 0); }
+  }
+}
+
+@utility cover-feedback {
+  @variant motion-safe {
+    transition: scale 180ms ease-out;
+    @variant hover { scale: 1.015; }
+    &:active { scale: 1.015; }
+  }
+}
+
+@utility project-transition {
+  @variant motion-safe {
+    view-transition-name: var(--project-transition-name, none);
+  }
 }
 
 /* Extend the typography plugin's own utility; every rendered write-up uses Dusk. */
@@ -202,4 +250,7 @@
   html { scroll-padding-top: var(--spacing-24); }
   ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*) { animation-duration: 220ms; }
+  }
 }

@@ -30,6 +30,7 @@ export interface Profile {
   headline: string; intro: string; email: string; github: string; linkedin: string
   portrait?: Image
   selectedPaths: string[]
+  strengths?: Array<{ title: string; detail: string; evidence: string[] }>
 }
 
 export interface Skills {
@@ -134,6 +135,15 @@ export function readContent(root: string) {
   for (const path of profile.selectedPaths) {
     unique(selected, path, 'selected project')
     if (!paths.has(path)) throw new Error(`Unknown selected project: ${path}`)
+  }
+  for (const { title, evidence } of profile.strengths ?? []) {
+    const owner = `Strength "${title}"`
+    if (!Array.isArray(evidence) || !evidence.length) throw new Error(`${owner}: expected at least one evidence project`)
+    const cited = new Set<string>()
+    for (const path of evidence) {
+      unique(cited, path, `evidence project in ${owner}`)
+      if (!paths.has(path)) throw new Error(`${owner}: unknown evidence project ${path}`)
+    }
   }
   // Keep the wall and picture sources in the build, not in a homepage query for article bodies.
   const projectImages: ProjectImages = {}

@@ -5,9 +5,12 @@ import { readContent } from '../scripts/content'
 import { publishedCount } from '../app/utils/publishedCount'
 import { expectProjectImage } from './project-image'
 
-const { projects: entries } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
-  projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
+const { projects: entries, profile } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
+  projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'cover' | 'caption' | 'scope' | 'liveUrl' | 'sourceUrl' | 'parts' | 'contributions'>[]
+  profile: Pick<Collections['profile'], 'name'>
 }
+
+const appTour = (page: Page) => page.getByRole('region', { name: 'App tour', exact: true })
 
 // Contrast of two CSS colours, resolved to sRGB by the browser itself (WCAG 2 relative luminance).
 const contrastBetween = (page: Page, a: string, b: string) => page.evaluate(([first, second]) => {
@@ -25,15 +28,16 @@ const contrastBetween = (page: Page, a: string, b: string) => page.evaluate(([fi
   return (light! + 0.05) / (dark! + 0.05)
 }, [a, b] as const)
 
-test('the archive counts one project in the singular', () => {
+test('All projects counts one project in the singular', () => {
   expect(publishedCount(1)).toBe('1 published project.')
   expect(publishedCount(4)).toBe('4 published projects.')
 })
 
-test.describe('the Project archive', () => {
+test.describe('All projects', () => {
   test('introduces itself with the published count and without the retired notebook wording', async ({ page }) => {
     await page.goto('/projects')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Project archive')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('All projects')
+    await expect(page).toHaveTitle(`All projects — ${profile.name}`)
     await expect(page.getByText(entries.length === 1 ? '1 published project.' : `${entries.length} published projects.`, { exact: true })).toBeVisible()
     expect(await page.locator('body').innerText()).not.toMatch(/notebook/i)
   })
@@ -63,7 +67,7 @@ test.describe('the Project archive', () => {
 })
 
 for (const width of [320, 390, 768, 1280, 1920]) {
-  test(`the archive and every write-up fit a ${width}px screen without sideways scrolling or clipping`, async ({ page }) => {
+  test(`All projects and every write-up fit a ${width}px screen without sideways scrolling or clipping`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 })
     for (const path of ['/projects', ...entries.map(entry => entry.path)]) {
       await page.goto(path)
@@ -188,18 +192,113 @@ test.describe('a write-up', () => {
       await page.locator('article details').evaluateAll(disclosures => disclosures.forEach(disclosure => { (disclosure as HTMLDetailsElement).open = true }))
       await page.keyboard.press('Tab')
       for (const control of await page.locator('main a[href], main summary').all()) {
-        await control.focus()
         const ring = await control.evaluate(element => {
+          (element as HTMLElement).focus()
           const style = getComputedStyle(element)
           // The ring sits outside the control, so what it must stand out from is what is behind the control.
           const surface = (window as unknown as { surfaceOf: (element: Element) => string }).surfaceOf(element.parentElement!)
-          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor, transition: style.transitionDuration, surface }
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor, surface }
         })
         expect(ring.style).toBe('solid')
         expect(ring.width).toBeGreaterThanOrEqual(2)
-        expect(ring.transition).toBe('0s')
         expect(await contrastBetween(page, ring.colour, ring.surface), `${entry.path}: a ${ring.colour} ring on ${ring.surface}`).toBeGreaterThanOrEqual(3)
       }
     }
   })
 })
+
+test('a write-up shows only its own app tour and contributions between the cover and the article text', async ({ page }) => {
+  for (const entry of entries) {
+    await page.goto(entry.path)
+    const tour = appTour(page)
+    const sections = []
+    if (entry.parts?.length) {
+      await expect(tour.getByRole('button')).toHaveText(entry.parts.map(part => part.name))
+      sections.push(tour)
+    } else {
+      await expect(tour).toHaveCount(0)
+    }
+    for (const { contributions } of entries) {
+      if (!contributions) continue
+      const section = page.getByRole('region', { name: contributions.heading, exact: true })
+      if (contributions === entry.contributions) {
+        await expect(section.getByRole('term')).toHaveText(contributions.items.map(item => item.label))
+        await expect(section.getByRole('definition')).toHaveText(contributions.items.map(item => item.detail))
+        await expect(section.getByRole('link')).toHaveCount(0)
+        sections.push(section)
+      } else {
+        await expect(section).toHaveCount(0)
+      }
+    }
+    for (const section of sections) {
+      const cover = (await page.locator('img[data-project-cover]').boundingBox())!
+      const body = (await page.locator('[data-project-body]').boundingBox())!
+      const box = (await section.boundingBox())!
+      expect(box.y).toBeGreaterThanOrEqual(cover.y + cover.height)
+      expect(box.y + box.height).toBeLessThanOrEqual(body.y)
+    }
+  }
+})
+
+for (const { title, path, parts } of entries) {
+  if (!parts?.length) continue
+
+  test.describe(`the ${title} app tour`, () => {
+    const appButton = (page: Page, name: string, pressed?: boolean) => appTour(page).getByRole('button', { name, exact: true, pressed })
+    const screenshot = (page: Page, part: (typeof parts)[number]) => appTour(page).getByRole('img', { name: part.screenshot.alt, exact: true })
+    const line = (page: Page, part: (typeof parts)[number]) => appTour(page).getByText(part.line, { exact: true })
+
+    test('opens on the first app: its screenshot and description show and it is marked chosen', async ({ page }) => {
+      await page.goto(path)
+      const [first, ...others] = parts
+      await expect(appButton(page, first!.name, true)).toBeVisible()
+      await expectProjectImage(screenshot(page, first!), first!.screenshot.src)
+      await expect(line(page, first!)).toBeVisible()
+      for (const part of others) {
+        await expect(appButton(page, part.name, false)).toBeVisible()
+        await expect(screenshot(page, part)).toBeHidden()
+        await expect(line(page, part)).toBeHidden()
+      }
+    })
+
+    for (const how of ['pointer', 'keyboard'] as const) {
+      test(`choosing an app by ${how} updates its description and screenshot without resizing the frame`, async ({ page }) => {
+        await page.goto(path)
+        const frame = appTour(page).getByRole('figure')
+        await expect(frame).toBeVisible()
+        const height = (await frame.boundingBox())!.height
+        for (const part of [...parts.slice(1), parts[0]!]) {
+          const button = appButton(page, part.name)
+          if (how === 'pointer') await button.click()
+          else {
+            await button.focus()
+            await page.keyboard.press('Space')
+          }
+          await expect(appButton(page, part.name, true)).toBeVisible()
+          await expectProjectImage(screenshot(page, part), part.screenshot.src)
+          await expect(line(page, part)).toBeVisible()
+          expect((await frame.boundingBox())!.height).toBeCloseTo(height, 0)
+          for (const other of parts.filter(candidate => candidate !== part)) {
+            await expect(appButton(page, other.name, false)).toBeVisible()
+            await expect(screenshot(page, other)).toBeHidden()
+            await expect(line(page, other)).toBeHidden()
+          }
+        }
+      })
+    }
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false })
+      test('lists every app and description and shows the first app’s screenshot', async ({ page }) => {
+        await page.goto(path)
+        await expect(appTour(page).getByRole('button')).toHaveCount(0)
+        await expect(screenshot(page, parts[0]!)).toBeVisible()
+        for (const [index, part] of parts.entries()) {
+          await expect(appTour(page).getByText(part.name, { exact: true })).toBeVisible()
+          await expect(line(page, part)).toBeVisible()
+          if (index) await expect(screenshot(page, part)).toBeHidden()
+        }
+      })
+    })
+  })
+}

@@ -26,7 +26,7 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
   return { root, projects, project }
 }
 
-test('an empty selection leaves every project in the archive', t => {
+test('an empty selection is accepted without removing any published projects', t => {
   const { root } = fixture(t)
   const { profile, projects } = readContent(root)
   assert.deepEqual(profile.selectedPaths, [])
@@ -47,6 +47,39 @@ for (const [name, selectedPaths, error] of [
 ]) {
   test(`rejects a selection containing this invalid reference: ${name}`, t => {
     const { root } = fixture(t, { selectedPaths })
+    assert.throws(() => readContent(root), error)
+  })
+}
+
+const strength = evidence => ({
+  title: 'Makes printing repeatable',
+  detail: 'Documents each step at the press.',
+  evidence,
+})
+
+test('accepts Strengths citing published projects in the editor’s order', t => {
+  const strengths = [
+    strength(['/projects/beta', '/projects/alpha']),
+    { title: 'Keeps the press running', detail: 'Maintains the equipment.', evidence: ['/projects/beta'] },
+  ]
+  const { root } = fixture(t, { profile: { strengths } })
+  assert.deepEqual(readContent(root).profile.strengths, strengths)
+})
+
+for (const [name, strengths] of [['an empty', []], ['an omitted', undefined]]) {
+  test(`accepts ${name} Strength list`, t => {
+    const { root } = fixture(t, { profile: { strengths } })
+    assert.deepEqual(readContent(root).profile.strengths, strengths)
+  })
+}
+
+for (const [name, evidence, error] of [
+  ['an unpublished project', ['/projects/missing'], /Strength "Makes printing repeatable".*unknown evidence project.*\/projects\/missing/i],
+  ['a repeated project', ['/projects/beta', '/projects/beta'], /duplicate evidence project.*Strength "Makes printing repeatable".*\/projects\/beta/i],
+  ['no projects', [], /Strength "Makes printing repeatable".*at least one evidence project/i],
+]) {
+  test(`rejects a Strength citing ${name}`, t => {
+    const { root } = fixture(t, { profile: { strengths: [strength(evidence)] } })
     assert.throws(() => readContent(root), error)
   })
 }

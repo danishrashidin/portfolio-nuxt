@@ -1,18 +1,16 @@
 <script setup lang="ts">
-import type { SelectedProject } from '~/utils/types'
+import type { Collections } from '@nuxt/content'
 
-const props = defineProps<{ project: SelectedProject }>()
-const parts = computed(() => props.project.parts ?? [])
+defineProps<{ parts: NonNullable<Collections['projects']['parts']>, heading: string }>()
 const chosen = ref(0)
 const interactive = ref(false)
 onMounted(() => { interactive.value = true })
 </script>
 
 <template>
-  <div class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-16">
+  <section aria-label="App tour" class="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-x-16">
     <div>
-      <SectionHeading>{{ project.featureHeading || project.title }}</SectionHeading>
-      <p class="mt-4 max-w-[36ch] text-[1.1875rem] text-muted">{{ project.description }}</p>
+      <SectionHeading>{{ heading }}</SectionHeading>
       <ol class="mt-10 border-t border-rule">
         <li v-for="(part, index) in parts" :key="part.name" class="border-b border-rule">
           <button v-if="interactive" type="button" :aria-pressed="index === chosen" class="group flex min-h-[3rem] w-full items-center gap-4 py-3 text-left font-medium text-ink-2 hover:text-ink aria-pressed:text-ink" @click="chosen = index">
@@ -24,17 +22,13 @@ onMounted(() => { interactive.value = true })
         </li>
       </ol>
     </div>
-    <!-- Every screenshot shares one cell, so the pane keeps the height of the tallest and nothing below it moves when the chosen part changes. -->
+    <!-- Stack the screenshots in one cell so a shorter screenshot does not shrink the frame. -->
     <figure class="glass rounded-card p-3">
       <div class="grid">
         <div v-for="(part, index) in parts" :key="part.name" class="col-start-1 row-start-1 self-center" :class="{ invisible: index !== chosen }">
           <ProjectImage v-bind="part.screenshot" class="h-auto w-full rounded-inner" loading="lazy" decoding="async" />
         </div>
       </div>
-      <figcaption class="px-2 pb-1 pt-3">
-        <h3 class="font-body text-[1.0625rem] font-medium leading-snug tracking-normal"><NuxtLink :to="project.path" class="text-ink no-underline hover:underline">{{ project.title }}</NuxtLink></h3>
-        <ScopeNote v-if="project.scope" :scope="project.scope" :path="project.path" :title="project.title" class="mt-3" />
-      </figcaption>
     </figure>
-  </div>
+  </section>
 </template>

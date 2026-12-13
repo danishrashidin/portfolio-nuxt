@@ -1,6 +1,6 @@
 ---
 name: Danish Rashidin’s portfolio
-description: Real project screenshots, a smoked-glass project index and a portrait contact card on Hallmark’s Dusk slate.
+description: Danish introduces himself against his own screenshots, followed by Working with me, Featured projects, a smoked-glass project list and a portrait contact card on Hallmark’s Dusk slate.
 colors:
   paper: 'oklch(17.5% 0.014 268)'
   paper-2: 'oklch(21% 0.016 268)'
@@ -39,27 +39,27 @@ rounded:
 
 ## Overview
 
-**Creative North Star: “The project index.”** Danish introduces himself in front of a wall of his own screenshots. A hiring manager can email him, scan the breadth of the work or inspect one app in detail. The [approved Hallmark Dusk direction](https://github.com/danishrashidin/portfolio-nuxt/issues/5) carries through the Project archive and the write-ups.
+**Creative North Star: “The project index.”** Danish introduces himself in front of a wall of his own screenshots. A hiring manager can email him, scan the breadth of the work or inspect one app in detail. The [approved Hallmark Dusk direction](https://github.com/danishrashidin/portfolio-nuxt/issues/5) carries through All projects and the write-ups.
 
 Use Tailwind v4 utilities in the Vue templates. The [stylesheet](app/assets/css/main.css) defines the Dusk theme, the glass, well and pill treatments, fonts, shared focus and anchor behavior, and the typography plugin’s Markdown treatment. See the [Tailwind decision](docs/adr/0001-tailwind-css-first-with-dusk-tokens.md) before adding styling conventions.
 
 ## Colors
 
-Three steps of slate form the dark ground. On slate, use near-white ink for headings, softer ink for body text and muted text for descriptions and captions. Periwinkle is the only signal: primary actions, destination checks, the chosen tour item, text selections and keyboard focus. Use a brighter tint on pill hover. No content calls for an apricot waiting state. On bone, switch to dark ink, muted slate text and a dark focus ring. Preserve the screenshots’ own colors in figures.
+Three steps of slate form the dark ground. On slate, use near-white ink for headings, softer ink for body text and muted text for descriptions and captions. Periwinkle is the only signal: primary actions, the chosen tour item, text selections and keyboard focus. Use a brighter tint on pill hover. No content calls for an apricot waiting state. On bone, switch to dark ink, muted slate text and a dark focus ring. Preserve the screenshots’ own colors in figures.
 
 ## Typography
 
 Set headlines in **Wix Madefor Display** (500). The opening headline is 40 to 56 px on narrow screens and 64 px from 60rem; section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
 
-Use **Wix Madefor Text** (400, 500 and 600) for introductions, body text, controls and the index. Leads are 19 px, project names 17 px and list details 13 px. Write-ups use 17 px text with 1.7 leading at a measure of up to 65ch. Request tabular numerals for Scope figures; don’t use monospaced labels or tracked capitals.
+Use **Wix Madefor Text** (400, 500 and 600) for introductions, body text, controls and the index. Leads are 19 px, project names 17 px and list details 13 px. Write-ups use 17 px text with 1.7 leading at a measure of up to 65ch. Request tabular numerals for Summary figures and Scope figures; don’t use monospaced labels or tracked capitals.
 
 Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadefor/). The Latin WOFF2 files are self-hosted from Fontsource 5.3.1 under the SIL Open Font License 1.1: [Display licence](public/fonts/WixMadeforDisplay-OFL.txt) and [Text licence](public/fonts/WixMadeforText-OFL.txt).
 
 ## Layout
 
-At 60rem and wider, the Introduction and Projects list share a first row at least one small viewport tall. Give the introduction five columns to the list’s seven, with a 64 px gap. Below 60rem, let the introduction take its content height: the selected work begins on the first screen and the same list follows it. The complete list stays in archive order independently of the Profile’s selection.
+Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Working with me follows, then Featured projects, More of my work, the contact card and the footer.
 
-The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. The archive and write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
+The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. All projects and the write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
 ## Elevation & Depth
 
@@ -71,12 +71,25 @@ Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots 
 
 ## Components
 
-- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Leave 40 px after the name. About leads to the contact card; write-ups offer Archive instead. “See the work” and “Skip to the work” focus the Selected work landmark (`#inside`), or the Projects list at that same anchor when nothing is selected. “Email me” is a mail link. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
+- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Danish’s name links home on every other page. The pill offers Projects (folder), About (user) and Email me (mail) on every page. Projects opens All projects and is marked current there. About leads to the contact card, in-page on the homepage and back to the homepage from elsewhere. Below 40rem, show only icons for Projects and About but keep their accessible names; Email me retains its visible label. Keep the pill on one line down to 320 px. “See the work” and “Skip to the work” focus Featured projects, or More of my work when nothing is selected. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
+- **Action icons.** Put the mail icon and brand marks before their labels, and arrows after: down for “See the work”, right for “Read the write-up” and “Explore all N projects”, and external-link arrows for “Visit project” and “View source”. Lead “Live site” with a globe and “Open source” with a branch. Keep the labels visible and hide the decorative icons from assistive technology. Icons use the label’s text color, including on bone and during hover and focus.
 - **Screenshot wall.** Arrange the distinct Project covers, part screenshots and inline write-up images in three angled columns behind a slate veil. Only the outer columns drift, by 8% over 48 seconds, alternating direction. Keep the wall still under reduced motion and hidden from assistive technology. It carries no information required to navigate.
-- **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. The archive uses the same list at full width beneath the published count.
-- **Selected work.** Follow the Profile’s selection order. Only the lead Selected project gets an app tour, and only if it has parts. Native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script the list shows every name and description beside the first screenshot, with no app-switch controls. Show all other Selected projects as captioned covers on bone panels. A Scope disclosure gives its basis and links to the cited write-up heading.
-- **Contributions and contact.** When the lead Selected project has contributions, pair each label with its detail in a ruled list and link to the full write-up. The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
-- **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. The facts panel holds the Scope disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
+- **Working with me.** Follow the heading and short description with the three Summary figures, stacked on narrow screens and in one row from 60rem. Show years building for the web since the Profile’s start year, the published project count (linked to All projects), and the number of distinct technologies those projects use. Below, show lightly outlined Strengths in one column on narrow screens and two from 60rem. Give each a title, a sentence of detail and “Seen in” links to its cited write-ups in Profile order. With no Strengths, keep the figures.
+- **Summary figure motion.** Serve final values, then correct the years figure using the browser’s current year. With JavaScript and motion allowed, count from zero for 900 ms with an ease-out on the row’s first viewport entry. Reserve the final width and keep only the final value and label available to assistive technology. Reduced motion keeps the figures still. Scope figures never count up.
+- **Projects list.** Each row leads with a small cover thumbnail marked with the project’s initial, followed by a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. All projects uses this list at full width beneath the published count.
+- **Featured projects.** Give every Selected project the same card in Profile order, in two columns from 60rem and stacked below. Put the cover on a bone well, followed by the linked title, tagline or description, and “Read the write-up”. A Scope figure disclosure, when supplied, gives its basis and links to the cited write-up heading. The section description names the selection size; omit the section when nothing is selected.
+- **More of my work.** Reuse the Projects list rows for projects that aren’t selected, in All projects order. Follow them with “Explore all N projects”, naming the total published count. When every project is selected, show only the link.
+- **Contact.** The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
+- **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. Between the cover and article text, show the app tour when the project has parts and a ruled list when it has contributions. In the tour, native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script, every app’s name and description appears beside the first screenshot, with no app-switch controls. The facts panel holds the Scope figure disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
+
+## Motion
+
+- **Page transitions.** Pages cross-fade in about 220 ms. When a reader opens a write-up, the project’s cover and title travel from the Featured project card or list row into the article; going back reverses the move. Only the card or row carries that project across, not other links to it. Navigation, focus and route announcements work as usual. Browsers without view transitions navigate without animation.
+- **Introduction.** The portrait and name, headline, intro and actions fade in and rise 12 px, starting 60 ms apart and finishing within 450 ms. The entrance starts on load without waiting for JavaScript.
+- **Scroll reveals.** Strengths, Summary figures, Featured project cards and More of my work rows fade in and rise as they enter the screen, finishing 30% of the way through their entry. Focused content stays visible. Browsers without scroll-driven animation show everything without a reveal.
+- **Hover and press.** Action arrows move 2 px, Project covers scale to 1.015 inside their frames, and pressed pills shrink to 0.97. Feedback takes 150–180 ms and leaves neighbouring elements in place.
+
+Keep all of this still under reduced motion. The screenshot wall keeps its existing slow drift when motion is allowed.
 
 ## Image provenance
 
@@ -92,7 +105,7 @@ The project images are Danish’s previously published portfolio assets, importe
 | `carmineui-components.png` | CarmineUI, original project 4 cover; now inline in the write-up | `Capture-2024-02-09-120746.png` | 2466 × 1628 |
 | `carmineui-storybook.png` | CarmineUI, “Documentation”; now also the cover and selected figure | `Capture-2024-02-09-120917.png` | 2486 × 1596 |
 
-`public/media/profile/portrait.webp` is a 320 × 320 face-and-shoulders crop of the photograph Danish supplied for the contact card. The crop excludes the street, vehicles and number plates; the WebP was re-encoded with metadata stripped. Its path, dimensions and alt text belong to the Profile in `content/profile.json`.
+`public/media/profile/portrait.webp` is a 320 × 320 face-and-shoulders crop of the photograph Danish supplied, shown in the introduction and contact card. The crop excludes the street, vehicles and number plates; the WebP was re-encoded with metadata stripped. Its path, dimensions and alt text belong to the Profile in `content/profile.json`.
 
 `public/favicon.ico` is the retained 32 × 32 icon from the previous portfolio. The skill catalogue also preserves two local vector assets (`sentry.svg`, `strapi.svg`); the reader uses skill names, not badge graphics.
 
