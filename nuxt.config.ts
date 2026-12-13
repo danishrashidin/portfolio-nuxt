@@ -13,6 +13,7 @@ export default defineNuxtConfig({
   srcDir: 'app/',
   css: ['~/assets/css/main.css'],
   appConfig: { projectImages },
+  experimental: { viewTransition: true },
   app: {
     head: {
       htmlAttrs: { lang: 'en', class: 'scheme-dark overflow-x-clip bg-paper' },

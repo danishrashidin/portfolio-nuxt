@@ -4,8 +4,8 @@ import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
 
 const { projects: entries, profile } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
-  projects: Pick<Collections['projects'], 'path'>[]
-  profile: Pick<Collections['profile'], 'name' | 'email'>
+  projects: Pick<Collections['projects'], 'path' | 'title'>[]
+  profile: Pick<Collections['profile'], 'name' | 'email' | 'role'>
 }
 
 const routes = [
@@ -85,18 +85,42 @@ for (const route of routes) {
   })
 }
 
-test('Projects opens All projects and About returns to the contact card', async ({ page }) => {
-  await page.goto(entries[0]!.path)
-  const nav = page.getByRole('navigation', { name: 'Site navigation' })
-  const projects = nav.getByRole('link', { name: 'Projects', exact: true })
-  await projects.click()
-  await expect(page).toHaveURL(/\/projects$/)
-  await expect(projects).toHaveAttribute('aria-current', 'page')
-  await nav.getByRole('link', { name: 'About', exact: true }).click()
-  await expect(page).toHaveURL(/\/#profile$/)
-  await expect(page.getByRole('region', { name: 'Email is the quickest way to reach me.' })).toBeInViewport()
-  await expect(projects).not.toHaveAttribute('aria-current', 'page')
-})
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test(`opening a write-up, All projects and About keeps navigation accessible (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion })
+    await page.goto('/')
+    const entry = entries[0]!
+    const nav = page.getByRole('navigation', { name: 'Site navigation' })
+    const announcement = page.getByRole('status')
+    const projects = nav.getByRole('link', { name: 'Projects', exact: true })
+
+    const project = page.getByRole('heading', { name: entry.title, exact: true }).getByRole('link')
+    await project.focus()
+    await expect(project).toBeInViewport()
+    await project.press('Enter')
+    await expect(page).toHaveURL(url => url.pathname === entry.path)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.title)
+    await expect(announcement).toHaveText(`${entry.title} — ${profile.name}`)
+
+    await page.goBack()
+    await expect(page).toHaveURL(url => url.pathname === '/')
+    await expect(project).toBeInViewport()
+    await page.goForward()
+    await expect(announcement).toHaveText(`${entry.title} — ${profile.name}`)
+
+    await projects.press('Enter')
+    await expect(page).toHaveURL(/\/projects$/)
+    await expect(projects).toHaveAttribute('aria-current', 'page')
+    await expect(projects).toBeFocused()
+    await expect(announcement).toHaveText(`All projects — ${profile.name}`)
+
+    await nav.getByRole('link', { name: 'About', exact: true }).press('Enter')
+    await expect(page).toHaveURL(/\/#profile$/)
+    await expect(page.getByRole('region', { name: 'Email is the quickest way to reach me.' })).toBeInViewport()
+    await expect(projects).not.toHaveAttribute('aria-current', 'page')
+    await expect(announcement).toHaveText(`${profile.name} — ${profile.role}`)
+  })
+}
 
 test('the skip link on the home page leaves the selected work below the navigation', async ({ page }) => {
   await page.goto('/')
