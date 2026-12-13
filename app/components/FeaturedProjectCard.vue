@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { SelectedProject } from '~/utils/types'
+import { projectTransitionName } from '~/utils/projectTransitionName'
 
 defineProps<{ project: SelectedProject }>()
 </script>
@@ -8,11 +9,15 @@ defineProps<{ project: SelectedProject }>()
   <article class="flex min-w-0 flex-col">
     <figure>
       <div class="well relative aspect-5/4">
-        <ProjectImage v-bind="project.cover" class="absolute inset-0 m-auto h-auto max-h-[84%] w-auto max-w-[84%] rounded-inner bg-card p-2 object-contain shadow-well" loading="lazy" decoding="async" />
+        <ProjectImage
+          v-bind="project.cover" :style="{ '--project-transition-name': projectTransitionName(project.path, 'cover') }"
+          class="absolute inset-0 m-auto h-auto max-h-[84%] w-auto max-w-[84%] rounded-inner bg-card p-2 object-contain shadow-well motion-safe:[view-transition-name:var(--project-transition-name)]"
+          loading="lazy" decoding="async"
+        />
       </div>
       <figcaption v-if="project.caption" class="mt-2 text-[0.9375rem] text-muted">{{ project.caption }}</figcaption>
     </figure>
-    <h3 class="mt-4 font-display text-2xl font-medium leading-snug wrap-anywhere text-ink">
+    <h3 :style="{ '--project-transition-name': projectTransitionName(project.path, 'title') }" class="mt-4 w-fit font-display text-2xl font-medium leading-snug wrap-anywhere text-ink motion-safe:[view-transition-name:var(--project-transition-name)]">
       <NuxtLink :to="project.path" class="no-underline hover:underline">{{ project.title }}</NuxtLink>
     </h3>
     <p class="mt-2 text-muted">{{ project.tagline || project.description }}</p>
