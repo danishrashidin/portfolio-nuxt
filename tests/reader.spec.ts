@@ -94,6 +94,9 @@ test('More of my work lists only unselected projects and links to the complete c
   expect(hrefs.sort()).toEqual(remaining.map(entry => entry.path).sort())
   for (const entry of remaining) {
     const row = rows.filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
+    const cover = row.getByAltText('', { exact: true })
+    await expect(cover).toBeVisible()
+    await expectProjectImage(cover, entry.cover.src)
     await expect(row).toContainText(entry.tagline || entry.description)
     const status = entry.liveUrl ? 'Live site' : entry.sourceUrl ? 'Open source' : null
     for (const word of ['Live site', 'Open source']) {
