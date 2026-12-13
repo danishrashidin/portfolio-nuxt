@@ -78,6 +78,11 @@
   /* The screenshot wall's slow drift: use with motion-safe: only. */
   --animate-drift: drift 48s linear infinite alternate;
   @keyframes drift { to { transform: translateY(-8%); } }
+
+  --animate-rise-in: rise-in 260ms ease-out backwards;
+  @keyframes rise-in {
+    from { opacity: var(--rise-from-opacity, 0); translate: 0 var(--rise-distance, 12px); }
+  }
 }
 
 /* Smoked glass: blur, a lit top edge and a soft shadow. A solid surface stands in where blur is unsupported or transparency is reduced. Add the radius separately. */
@@ -121,6 +126,31 @@
   text-decoration-line: none;
   white-space: nowrap;
   @variant hover { background-color: var(--color-accent-hi); }
+  @variant motion-safe {
+    transition: scale 150ms ease-out;
+    &:active { scale: 0.97; }
+  }
+}
+
+/* Reveal on entry, but never fade a row containing keyboard focus. */
+@utility reveal {
+  @variant motion-safe {
+    @supports (animation-timeline: view()) and (animation-range: entry 0% entry 30%) {
+      --rise-distance: 8px;
+      animation: rise-in 1ms linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+      &:focus-within { --rise-from-opacity: 1; }
+    }
+  }
+}
+
+@utility arrow-feedback {
+  @variant motion-safe {
+    transition: translate 150ms ease-out;
+    @variant group-hover { translate: var(--arrow-offset, 2px 0); }
+    @variant group-active { translate: var(--arrow-offset, 2px 0); }
+  }
 }
 
 /* Extend the typography plugin's own utility; every rendered write-up uses Dusk. */

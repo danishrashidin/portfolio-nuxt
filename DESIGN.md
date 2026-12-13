@@ -81,6 +81,14 @@ Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots 
 - **Contact.** The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
 - **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. Between the cover and article text, show the app tour when the project has parts and a ruled list when it has contributions. In the tour, native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script, every app’s name and description appears beside the first screenshot, with no app-switch controls. The facts panel holds the Scope figure disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
 
+## Motion
+
+- **Introduction.** The portrait and name, headline, intro and actions fade in and rise 12 px, starting 60 ms apart and finishing within 450 ms. The entrance starts on load without waiting for JavaScript.
+- **Scroll reveals.** Strengths, Summary figures, Featured project cards and More of my work rows fade in and rise as they enter the screen, finishing 30% of the way through their entry. Focused content stays visible. Browsers without scroll-driven animation show everything without a reveal.
+- **Hover and press.** Action arrows move 2 px, Project covers scale to 1.015 inside their frames, and pressed pills shrink to 0.97. Feedback takes 150–180 ms and leaves neighbouring elements in place.
+
+Keep all of this still under reduced motion. The screenshot wall keeps its existing slow drift when motion is allowed.
+
 ## Image provenance
 
 The project images are Danish’s previously published portfolio assets, imported from the local catalogue. Cover ownership comes from the recorded project-to-media association; inline ownership comes from the relevant image block. The wall, figures and inline write-up images offer a same-basename WebP when one ships alongside the PNG. An editor can publish the PNG alone; readers then receive the original. Project captions and alt text live in `content/projects/`.
