@@ -1,6 +1,6 @@
 ---
 name: Danish Rashidin’s portfolio
-description: Danish introduces himself against his own screenshots, followed by Featured projects, a smoked-glass project list and a portrait contact card on Hallmark’s Dusk slate.
+description: Danish introduces himself against his own screenshots, followed by Working with me, Featured projects, a smoked-glass project list and a portrait contact card on Hallmark’s Dusk slate.
 colors:
   paper: 'oklch(17.5% 0.014 268)'
   paper-2: 'oklch(21% 0.016 268)'
@@ -57,7 +57,7 @@ Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadef
 
 ## Layout
 
-Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Featured projects follows, then More of my work, the contact card and the footer.
+Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Working with me follows, then Featured projects, More of my work, the contact card and the footer.
 
 The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. All projects and the write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
@@ -74,6 +74,7 @@ Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots 
 - **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Danish’s name links home on every other page. The pill offers Projects (folder), About (user) and Email me (mail) on every page. Projects opens All projects and is marked current there. About leads to the contact card, in-page on the homepage and back to the homepage from elsewhere. Below 40rem, show only icons for Projects and About but keep their accessible names; Email me retains its visible label. Keep the pill on one line down to 320 px. “See the work” and “Skip to the work” focus Featured projects, or More of my work when nothing is selected. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
 - **Action icons.** Put the mail icon and brand marks before their labels, and arrows after: down for “See the work”, right for “Read the write-up” and “Explore all N projects”, and external-link arrows for “Visit project” and “View source”. Lead “Live site” with a globe and “Open source” with a branch. Keep the labels visible and hide the decorative icons from assistive technology. Icons use the label’s text color, including on bone and during hover and focus.
 - **Screenshot wall.** Arrange the distinct Project covers, part screenshots and inline write-up images in three angled columns behind a slate veil. Only the outer columns drift, by 8% over 48 seconds, alternating direction. Keep the wall still under reduced motion and hidden from assistive technology. It carries no information required to navigate.
+- **Working with me.** Follow the heading and short description with lightly outlined Strengths in one column on narrow screens and two from 60rem. Give each a title, a sentence of detail and “Seen in” links to its cited write-ups in Profile order. Omit the section when no Strengths are supplied.
 - **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. All projects uses this list at full width beneath the published count.
 - **Featured projects.** Give every Selected project the same card in Profile order, in two columns from 60rem and stacked below. Put the cover on a bone well, followed by the linked title, tagline or description, and “Read the write-up”. A Scope figure disclosure, when supplied, gives its basis and links to the cited write-up heading. The section description names the selection size; omit the section when nothing is selected.
 - **More of my work.** Reuse the Projects list rows for projects that aren’t selected, in All projects order. Follow them with “Explore all N projects”, naming the total published count. When every project is selected, show the link without an empty list.

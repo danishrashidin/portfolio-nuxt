@@ -42,6 +42,7 @@ useSeoMeta({
         </section>
       </div>
       <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-10 lg:space-y-36 lg:px-[3rem] lg:pt-16">
+        <WorkingWithMe v-if="projects && profile.strengths?.length" :strengths="profile.strengths" :projects="projects" />
         <FeaturedProjects v-if="contents.selected.length" id="inside" tabindex="-1" :projects="contents.selected" />
         <section :id="contents.selected.length ? undefined : 'inside'" aria-labelledby="more-work-heading" tabindex="-1">
           <SectionHeading id="more-work-heading">More of my work</SectionHeading>
