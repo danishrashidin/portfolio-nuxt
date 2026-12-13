@@ -297,7 +297,7 @@ test('the homepage divides projects into Selected projects and the remaining wor
   })
 })
 
-test('each archive link opens its own write-up, cover, technologies and supplied links', async ({ page }) => {
+test('each link in All projects opens its write-up, cover, technologies and supplied links', async ({ page }) => {
   await page.goto('/projects')
   const listed = await page.locator('[data-project-index] li h2 a').evaluateAll(links => links.map(link => link.getAttribute('href')))
   expect(listed.sort()).toEqual(entries.map(entry => entry.path).sort())

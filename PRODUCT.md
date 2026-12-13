@@ -22,6 +22,7 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 
 - Keep previously public projects accessible, including their existing links. A project may be useful even without a long case study.
 - Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a project from All projects.
+- Every page offers Projects, About and Email me in the navigation. Projects opens All projects and marks it as the current page there. About opens the homepage’s contact card. Away from home, Danish’s name links back to the homepage.
 - The first screen introduces Danish: a small Profile portrait alongside his name above “Interfaces, and the systems behind them.” “Email me” and “See the work” are the two immediate actions. No project list shares that first row at any width.
 - Use only screenshots from Danish’s projects and his own portrait, which also appears in the contact card. The screenshot wall is decorative; app tours, captions and write-ups let readers inspect the work.
 - Give every Selected project equal weight in Featured projects, in Profile order. More of my work lists the other projects and links to the full collection, naming the published count. “See the work” goes to Featured projects, or to More of my work when nothing is selected. When every project is selected, More of my work just offers the link to All projects.
@@ -33,7 +34,7 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 
 The local Strapi import in `../portfolio-cms/` has four published projects: Carmine, QMNCTeams, sentry-apollo-graphql-link, and CarmineUI. All four have a cover and a written entry. There are 17 published skills and no drafts in either collection. Carmine is a used-car marketplace with a back-office application; CarmineUI is the typed Vue 3 component library Danish built for Carmine.
 
-The Carmine notes name three connected web apps: marketplace, Admin and Bidding. The QMNCTeams notes name two sites: the public calculator and its admin site. Count published entries for the archive; none of these counts measures adoption, savings or business impact.
+The Carmine notes name three connected web apps: marketplace, Admin and Bidding. The QMNCTeams notes name two sites: the public calculator and its admin site. All projects counts published entries; none of these counts measures adoption, savings or business impact.
 
 ## Product Principles
 

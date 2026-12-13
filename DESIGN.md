@@ -39,7 +39,7 @@ rounded:
 
 ## Overview
 
-**Creative North Star: “The project index.”** Danish introduces himself in front of a wall of his own screenshots. A hiring manager can email him, scan the breadth of the work or inspect one app in detail. The [approved Hallmark Dusk direction](https://github.com/danishrashidin/portfolio-nuxt/issues/5) carries through the Project archive and the write-ups.
+**Creative North Star: “The project index.”** Danish introduces himself in front of a wall of his own screenshots. A hiring manager can email him, scan the breadth of the work or inspect one app in detail. The [approved Hallmark Dusk direction](https://github.com/danishrashidin/portfolio-nuxt/issues/5) carries through All projects and the write-ups.
 
 Use Tailwind v4 utilities in the Vue templates. The [stylesheet](app/assets/css/main.css) defines the Dusk theme, the glass, well and pill treatments, fonts, shared focus and anchor behavior, and the typography plugin’s Markdown treatment. See the [Tailwind decision](docs/adr/0001-tailwind-css-first-with-dusk-tokens.md) before adding styling conventions.
 
@@ -59,7 +59,7 @@ Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadef
 
 Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Featured projects follows, then More of my work, the contact card and the footer.
 
-The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. The archive and write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
+The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. All projects and the write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
 ## Elevation & Depth
 
@@ -71,7 +71,7 @@ Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots 
 
 ## Components
 
-- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Leave 8 px after the name below 40rem and 40 px above. About leads to the contact card; write-ups offer Archive instead. “See the work” and “Skip to the work” focus Featured projects, or More of my work when nothing is selected. “Email me” is a mail link. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
+- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Danish’s name links home on every other page. The pill offers Projects (folder), About (user) and Email me (mail) on every page. Projects opens All projects and is marked current there. About leads to the contact card, in-page on the homepage and back to the homepage from elsewhere. Below 40rem, show only icons for Projects and About but keep their accessible names; Email me retains its visible label. Keep the pill on one line down to 320 px. “See the work” and “Skip to the work” focus Featured projects, or More of my work when nothing is selected. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
 - **Action icons.** Put the mail icon and brand marks before their labels, and arrows after: down for “See the work”, right for “Read the write-up” and “Explore all N projects”, and external-link arrows for “Visit project” and “View source”. Lead “Live site” with a globe and “Open source” with a branch. Keep the labels visible and hide the decorative icons from assistive technology. Icons use the label’s text color, including on bone and during hover and focus.
 - **Screenshot wall.** Arrange the distinct Project covers, part screenshots and inline write-up images in three angled columns behind a slate veil. Only the outer columns drift, by 8% over 48 seconds, alternating direction. Keep the wall still under reduced motion and hidden from assistive technology. It carries no information required to navigate.
 - **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. All projects uses this list at full width beneath the published count.
