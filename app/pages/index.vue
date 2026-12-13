@@ -5,7 +5,7 @@ const [{ data: profile, error: profileError }, { data: projects, error: projectE
   useProfile(),
   useAsyncData('home-project-summaries', () => queryCollection('projects')
     .order('title', 'ASC')
-    .select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl', 'featureHeading', 'cover', 'caption', 'parts', 'contributions').all()),
+    .select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl', 'featureHeading', 'cover', 'caption').all()),
 ])
 if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value
@@ -41,8 +41,7 @@ useSeoMeta({
           />
         </div>
       </div>
-      <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-24 lg:space-y-36 lg:px-[3rem] lg:pt-36">
-        <ProjectContributions v-if="contents.selected[0]" :project="contents.selected[0]" />
+      <div class="mx-auto max-w-[90rem] px-6 pt-24 lg:px-[3rem] lg:pt-36">
         <ContactCard :profile="profile" />
       </div>
     </main>
