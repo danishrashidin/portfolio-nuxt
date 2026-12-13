@@ -16,6 +16,7 @@
 /* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+@plugin "@iconify/tailwind4";
 
 @theme {
   --color-*: initial;

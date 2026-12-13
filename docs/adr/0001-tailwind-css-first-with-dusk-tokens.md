@@ -11,5 +11,6 @@ The stylesheet holds only:
 - The font declarations. Wix Madefor Display 500 and Text 400, 500 and 600 are self-hosted as Latin WOFF2 from the Fontsource packages (5.3.1, SIL OFL 1.1; licences are beside the files in `public/fonts/`), with `font-display: swap` and preloads. No hosted font stylesheet is used.
 - A small base layer: text selection, an immediate high-contrast focus ring, and scroll padding so anchors land below the fixed navigation.
 - The official typography plugin for rendered Markdown, mapped to the Dusk tokens.
+- The Iconify Tailwind v4 plugin (`@iconify/tailwind4`) for build-time icon utilities. Use the Lucide JSON collection for UI icons and the Simple Icons JSON collection for brand marks. Monochrome icons inherit the label's colour and need no runtime requests or Nuxt module.
 
 Considered and rejected: a Nuxt Tailwind module and a config file (a second place to configure the same theme), keeping Tailwind's default scales (any default palette utility would compile), and hand-written component CSS beside the utilities (two conventions).

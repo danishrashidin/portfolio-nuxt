@@ -34,8 +34,14 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
           <h1 class="min-w-0 wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:col-span-2">{{ project.title }}</h1>
           <p class="max-w-[44ch] text-pretty text-[1.1875rem] leading-normal text-muted">{{ project.description }}</p>
           <nav v-if="project.liveUrl || project.sourceUrl" class="mt-2 flex flex-wrap gap-3 lg:mt-0 lg:justify-self-end" aria-label="Project links">
-            <a v-if="project.liveUrl" :href="project.liveUrl" class="pill">Visit project</a>
-            <a v-if="project.sourceUrl" :href="project.sourceUrl" :class="project.liveUrl ? quiet : 'pill'">View source</a>
+            <a v-if="project.liveUrl" :href="project.liveUrl" class="pill gap-2">
+              Visit project
+              <span aria-hidden="true" class="icon-[lucide--external-link] shrink-0"></span>
+            </a>
+            <a v-if="project.sourceUrl" :href="project.sourceUrl" class="gap-2" :class="project.liveUrl ? quiet : 'pill'">
+              View source
+              <span aria-hidden="true" class="icon-[lucide--external-link] shrink-0"></span>
+            </a>
           </nav>
         </header>
         <figure class="glass mt-10 rounded-card p-3 lg:mt-16">

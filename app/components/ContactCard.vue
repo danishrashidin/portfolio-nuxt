@@ -2,7 +2,7 @@
 import type { Profile } from '~/utils/types'
 
 defineProps<{ profile: Profile }>()
-const link = 'inline-flex min-h-[2.75rem] items-center no-underline hover:underline'
+const link = 'inline-flex min-h-[2.75rem] items-center gap-2 no-underline hover:underline'
 </script>
 
 <template>
@@ -22,8 +22,14 @@ const link = 'inline-flex min-h-[2.75rem] items-center no-underline hover:underl
         </div>
         <a :href="`mailto:${profile.email}`" class="mt-6 block border-t border-well-rule pt-4 font-display text-[length:min(1.625rem,7.5cqi)] font-medium leading-[1.2] tracking-[-0.015em] wrap-anywhere no-underline hover:underline">{{ profile.email }}</a>
         <p class="mt-3 flex gap-6 font-medium">
-          <a :href="profile.github" :class="link">GitHub</a>
-          <a :href="profile.linkedin" :class="link">LinkedIn</a>
+          <a :href="profile.github" :class="link">
+            <span aria-hidden="true" class="icon-[simple-icons--github] shrink-0"></span>
+            GitHub
+          </a>
+          <a :href="profile.linkedin" :class="link">
+            <span aria-hidden="true" class="icon-[simple-icons--linkedin] shrink-0"></span>
+            LinkedIn
+          </a>
         </p>
       </div>
     </div>

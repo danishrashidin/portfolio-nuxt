@@ -27,8 +27,14 @@ useSeoMeta({
           <h1 class="min-w-0 max-w-[11ch] wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:text-[4rem]">{{ profile.headline }}</h1>
           <p class="mt-6 max-w-[31ch] text-[1.1875rem]">{{ profile.intro }}</p>
           <div class="mt-10 flex flex-wrap gap-3">
-            <a :href="`mailto:${profile.email}`" class="pill">Email me</a>
-            <a href="#inside" class="inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-6 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10">See the work</a>
+            <a :href="`mailto:${profile.email}`" class="pill gap-2 max-sm:px-4">
+              <span aria-hidden="true" class="icon-[lucide--mail] shrink-0"></span>
+              Email me
+            </a>
+            <a href="#inside" class="inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-light/5 px-4 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 sm:px-6">
+              See the work
+              <span aria-hidden="true" class="icon-[lucide--arrow-down] shrink-0"></span>
+            </a>
           </div>
         </section>
         <div v-if="contents.selected.length" class="col-span-full lg:row-start-2">
