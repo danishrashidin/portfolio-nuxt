@@ -1,6 +1,6 @@
 ---
 name: Danish Rashidin’s portfolio
-description: Real project screenshots, a smoked-glass project index and a portrait contact card on Hallmark’s Dusk slate.
+description: Danish introduces himself against his own screenshots, followed by Featured projects, a smoked-glass project list and a portrait contact card on Hallmark’s Dusk slate.
 colors:
   paper: 'oklch(17.5% 0.014 268)'
   paper-2: 'oklch(21% 0.016 268)'
@@ -57,7 +57,7 @@ Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadef
 
 ## Layout
 
-At 60rem and wider, the Introduction and Projects list share a first row at least one small viewport tall. Give the introduction five columns to the list’s seven, with a 64 px gap. Below 60rem, let the introduction take its content height: the selected work begins on the first screen and the same list follows it. The complete list stays in archive order independently of the Profile’s selection.
+Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Featured projects follows, then More of my work, the contact card and the footer.
 
 The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. The archive and write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
@@ -71,11 +71,12 @@ Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots 
 
 ## Components
 
-- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Leave 8 px after the name below 40rem and 40 px above. About leads to the contact card; write-ups offer Archive instead. “See the work” and “Skip to the work” focus the Selected work landmark (`#inside`), or the Projects list at that same anchor when nothing is selected. “Email me” is a mail link. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
-- **Action icons.** Put the mail icon and brand marks before their labels, and arrows after: down for “See the work”, right for “Browse the archive”, and external-link arrows for “Visit project” and “View source”. Lead “Live site” with a globe and “Open source” with a branch. Keep the labels visible and hide the decorative icons from assistive technology. Icons use the label’s text color, including on bone and during hover and focus.
+- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Leave 8 px after the name below 40rem and 40 px above. About leads to the contact card; write-ups offer Archive instead. “See the work” and “Skip to the work” focus Featured projects, or More of my work when nothing is selected. “Email me” is a mail link. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
+- **Action icons.** Put the mail icon and brand marks before their labels, and arrows after: down for “See the work”, right for “Read the write-up” and “Explore all N projects”, and external-link arrows for “Visit project” and “View source”. Lead “Live site” with a globe and “Open source” with a branch. Keep the labels visible and hide the decorative icons from assistive technology. Icons use the label’s text color, including on bone and during hover and focus.
 - **Screenshot wall.** Arrange the distinct Project covers, part screenshots and inline write-up images in three angled columns behind a slate veil. Only the outer columns drift, by 8% over 48 seconds, alternating direction. Keep the wall still under reduced motion and hidden from assistive technology. It carries no information required to navigate.
-- **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. The archive uses the same list at full width beneath the published count.
-- **Selected work.** Show every Selected project as a captioned cover on a bone panel, in Profile order. A Scope figure disclosure gives its basis and links to the cited write-up heading.
+- **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. All projects uses this list at full width beneath the published count.
+- **Featured projects.** Give every Selected project the same card in Profile order, in two columns from 60rem and stacked below. Put the cover on a bone well, followed by the linked title, tagline or description, and “Read the write-up”. A Scope figure disclosure, when supplied, gives its basis and links to the cited write-up heading. The section description names the selection size; omit the section when nothing is selected.
+- **More of my work.** Reuse the Projects list rows for projects that aren’t selected, in All projects order. Follow them with “Explore all N projects”, naming the total published count. When every project is selected, show the link without an empty list.
 - **Contact.** The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
 - **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. Between the cover and article text, show the app tour when the project has parts and a ruled list when it has contributions. In the tour, native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script, every app’s name and description appears beside the first screenshot, with no app-switch controls. The facts panel holds the Scope figure disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
 
@@ -93,7 +94,7 @@ The project images are Danish’s previously published portfolio assets, importe
 | `carmineui-components.png` | CarmineUI, original project 4 cover; now inline in the write-up | `Capture-2024-02-09-120746.png` | 2466 × 1628 |
 | `carmineui-storybook.png` | CarmineUI, “Documentation”; now also the cover and selected figure | `Capture-2024-02-09-120917.png` | 2486 × 1596 |
 
-`public/media/profile/portrait.webp` is a 320 × 320 face-and-shoulders crop of the photograph Danish supplied for the contact card. The crop excludes the street, vehicles and number plates; the WebP was re-encoded with metadata stripped. Its path, dimensions and alt text belong to the Profile in `content/profile.json`.
+`public/media/profile/portrait.webp` is a 320 × 320 face-and-shoulders crop of the photograph Danish supplied, shown in the introduction and contact card. The crop excludes the street, vehicles and number plates; the WebP was re-encoded with metadata stripped. Its path, dimensions and alt text belong to the Profile in `content/profile.json`.
 
 `public/favicon.ico` is the retained 32 × 32 icon from the previous portfolio. The skill catalogue also preserves two local vector assets (`sentry.svg`, `strapi.svg`); the reader uses skill names, not badge graphics.
 

@@ -5,7 +5,7 @@ const [{ data: profile, error: profileError }, { data: projects, error: projectE
   useProfile(),
   useAsyncData('home-project-summaries', () => queryCollection('projects')
     .order('title', 'ASC')
-    .select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl', 'featureHeading', 'cover', 'caption').all()),
+    .select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl', 'cover', 'caption').all()),
 ])
 if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value
@@ -20,13 +20,16 @@ useSeoMeta({
 <template>
   <div v-if="profile && contents" class="bg-paper font-body text-ink-2">
     <main>
-      <!-- One grid, one Projects list: beside the introduction from 60rem, after the selected work below it. -->
-      <div class="relative grid grid-cols-[var(--edge)_minmax(0,1fr)_var(--edge)] [--edge:1.5rem] lg:grid-cols-[var(--edge)_minmax(0,5fr)_4rem_minmax(0,7fr)_var(--edge)] lg:grid-rows-[minmax(100svh,auto)] lg:[reading-flow:grid-rows] lg:[--edge:max(3rem,calc((100%_-_84rem)_/_2))]">
+      <div class="relative">
         <ScreenshotWall />
-        <section aria-label="Introduction" class="relative z-10 col-start-2 mb-10 mt-24 font-body text-ink-2 lg:row-start-1 lg:mb-24 lg:mt-[7.5rem] lg:self-center">
+        <section aria-label="Introduction" class="relative mx-auto max-w-[90rem] px-6 pb-10 pt-24 lg:grid lg:min-h-svh lg:content-center lg:px-[3rem] lg:pb-24 lg:pt-[7.5rem]">
+          <div class="mb-4 flex items-center gap-3 lg:mb-6 lg:gap-4">
+            <img v-if="profile.portrait" :src="profile.portrait.src" :alt="profile.portrait.alt" :width="profile.portrait.width" :height="profile.portrait.height" class="size-[3rem] shrink-0 rounded-full object-cover ring-1 ring-light/15 lg:size-16">
+            <p class="font-medium text-ink">{{ profile.name }}</p>
+          </div>
           <h1 class="min-w-0 max-w-[11ch] wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:text-[4rem]">{{ profile.headline }}</h1>
           <p class="mt-6 max-w-[31ch] text-[1.1875rem]">{{ profile.intro }}</p>
-          <div class="mt-10 flex flex-wrap gap-3">
+          <div class="mt-6 flex flex-wrap gap-3 sm:mt-10">
             <a :href="`mailto:${profile.email}`" class="pill gap-2 max-sm:px-4">
               <span aria-hidden="true" class="icon-[lucide--mail] shrink-0"></span>
               Email me
@@ -37,17 +40,17 @@ useSeoMeta({
             </a>
           </div>
         </section>
-        <div v-if="contents.selected.length" class="col-span-full lg:row-start-2">
-          <SelectedWork id="inside" tabindex="-1" :projects="contents.selected" class="focus-visible:-outline-offset-4" />
-        </div>
-        <div class="relative z-10 col-start-2 my-10 lg:col-start-4 lg:row-start-1 lg:mb-24 lg:mt-[7.5rem] lg:self-center">
-          <ProjectList
-            :projects="contents.archive" show-archive-link
-            v-bind="contents.selected.length ? {} : { id: 'inside', role: 'region', 'aria-label': 'Projects', tabindex: -1 }"
-          />
-        </div>
       </div>
-      <div class="mx-auto max-w-[90rem] px-6 pt-24 lg:px-[3rem] lg:pt-36">
+      <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-10 lg:space-y-36 lg:px-[3rem] lg:pt-16">
+        <FeaturedProjects v-if="contents.selected.length" id="inside" tabindex="-1" :projects="contents.selected" />
+        <section :id="contents.selected.length ? undefined : 'inside'" aria-labelledby="more-work-heading" tabindex="-1">
+          <SectionHeading id="more-work-heading">More of my work</SectionHeading>
+          <ProjectList v-if="contents.remaining.length" :projects="contents.remaining" heading="h3" class="mt-10" />
+          <NuxtLink to="/projects" class="mt-6 inline-flex min-h-[3rem] items-center gap-2 rounded-inner bg-light/5 px-4 py-3 text-sm font-semibold text-accent no-underline hover:bg-light/10">
+            Explore all {{ contents.total }} projects
+            <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0"></span>
+          </NuxtLink>
+        </section>
         <ContactCard :profile="profile" />
       </div>
     </main>
