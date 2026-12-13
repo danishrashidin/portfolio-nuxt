@@ -7,14 +7,19 @@ import { expectProjectImage } from './project-image'
 
 const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
   projects: Pick<Collections['projects'], 'path' | 'title' | 'description' | 'tagline' | 'cover' | 'caption' | 'parts' | 'contributions' | 'skills' | 'scope' | 'liveUrl' | 'sourceUrl'>[]
-  profile: Pick<Collections['profile'], 'name' | 'role' | 'location' | 'headline' | 'intro' | 'email' | 'github' | 'linkedin' | 'portrait' | 'selectedPaths' | 'strengths'>
+  profile: Pick<Collections['profile'], 'name' | 'role' | 'location' | 'startYear' | 'headline' | 'intro' | 'email' | 'github' | 'linkedin' | 'portrait' | 'selectedPaths' | 'strengths'>
   skills: Pick<Collections['skills'], 'items'>
 }
 
 const selected = profile.selectedPaths.map(path => entries.find(entry => entry.path === path)!)
 const remaining = entries.filter(entry => !profile.selectedPaths.includes(entry.path))
+const technologyCount = new Set(entries.flatMap(entry => entry.skills)).size
 const workingWithMe = (page: Page) => page.getByRole('region', { name: 'Working with me', exact: true })
+const summaryFigures = (page: Page) => workingWithMe(page).getByRole('list', { name: 'Summary figures', exact: true })
+const projectsFigure = (page: Page) => summaryFigures(page).getByRole('link', { name: `${entries.length} projects to explore`, exact: true })
 const strengthItems = (page: Page) => workingWithMe(page).getByRole('list', { name: 'Strengths', exact: true }).getByRole('listitem')
+const figureDate = new Date('2036-07-01T12:00:00Z')
+const browserYears = `${figureDate.getUTCFullYear() - profile.startYear}+ years`
 const featuredProjects = (page: Page) => page.getByRole('region', { name: 'Featured projects', exact: true })
 const moreWork = (page: Page) => page.getByRole('region', { name: 'More of my work', exact: true })
 const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
@@ -34,12 +39,10 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(scroll).toBe(0)
     expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(width >= 960 ? height - 1 : 0)
-    if (profile.strengths?.length) {
-      const introBox = (await intro.boundingBox())!
-      const workingBox = (await workingWithMe(page).boundingBox())!
-      expect(workingBox.y).toBeGreaterThanOrEqual(introBox.y + introBox.height)
-      expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(workingBox.y + workingBox.height)
-    }
+    const introBox = (await intro.boundingBox())!
+    const workingBox = (await workingWithMe(page).boundingBox())!
+    expect(workingBox.y).toBeGreaterThanOrEqual(introBox.y + introBox.height)
+    expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(workingBox.y + workingBox.height)
     if (width >= 960) {
       for (const entry of entries) {
         for (const link of await page.getByRole('main').getByRole('link', { name: entry.title, exact: true }).all()) {
@@ -105,7 +108,7 @@ test('More of my work lists only unselected projects and links to the complete c
 for (const javaScriptEnabled of [false, true]) {
   test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
     test.use({ javaScriptEnabled })
-    test('Tab follows Strengths, projects and contact in visual order on phone and wide screens', async ({ page }) => {
+    test('Tab follows Summary figures, Strengths, projects and contact in visual order on phone and wide screens', async ({ page }) => {
       for (const width of [390, 959, 960, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await page.goto('/')
@@ -141,7 +144,7 @@ for (const javaScriptEnabled of [false, true]) {
           if (await row.locator('summary').count()) rowStops.push(row.locator('summary'))
         }
         await page.getByRole('link', { name: 'See the work', exact: true }).focus()
-        for (const stop of [...evidenceStops, ...cardStops, ...rowStops, exploreAll(page), contactCard(page).getByRole('link', { name: profile.email, exact: true })]) {
+        for (const stop of [projectsFigure(page), ...evidenceStops, ...cardStops, ...rowStops, exploreAll(page), contactCard(page).getByRole('link', { name: profile.email, exact: true })]) {
           await page.keyboard.press('Tab')
           await expect(stop).toBeFocused()
         }
@@ -362,13 +365,87 @@ test.describe('the screenshot wall', () => {
   })
 })
 
+test('Summary figures count once on entry without moving or changing their accessible text', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.clock.install({ time: figureDate })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  const figures = summaryFigures(page)
+  const items = figures.getByRole('listitem')
+  const sizes = () => items.evaluateAll(elements => elements.map(el => {
+    const { width, height } = el.getBoundingClientRect()
+    return { width, height }
+  }))
+  await expect(figures).not.toBeInViewport()
+  await expect(items.first()).toContainText(browserYears)
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
+  const finalValues = await items.allInnerTexts()
+  const accessibleValues = await figures.ariaSnapshot()
+  expect(accessibleValues).toContain(`${browserYears} building for the web, since ${profile.startYear}`)
+  const finalSizes = await sizes()
+
+  await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect(items.nth(0).getByText('0+ years', { exact: true })).toBeVisible()
+  for (const item of [items.nth(1), items.nth(2)]) {
+    await expect(item.getByText('0', { exact: true })).toBeVisible()
+  }
+  expect(await figures.ariaSnapshot()).toBe(accessibleValues)
+  expect(await sizes()).toEqual(finalSizes)
+
+  await page.clock.runFor(225)
+  await expect(items.nth(0).getByText('0+ years', { exact: true })).toHaveCount(0)
+  expect(await items.allInnerTexts()).not.toEqual(finalValues)
+  await page.clock.runFor(700)
+  await expect.poll(() => items.allInnerTexts()).toEqual(finalValues)
+
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(figures).not.toBeInViewport()
+  await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect(figures).toBeInViewport()
+  await page.clock.runFor(225)
+  expect(await items.allInnerTexts()).toEqual(finalValues)
+})
+
+test('Summary figures stay at their browser-corrected values with reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.install({ time: figureDate })
+  await page.goto('/')
+  const figures = summaryFigures(page)
+  const items = figures.getByRole('listitem')
+  await expect(items.first()).toContainText(browserYears)
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
+  const finalValues = await items.allInnerTexts()
+  await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
+  await expect(figures).toBeInViewport()
+  await page.clock.runFor(225)
+  expect(await items.allInnerTexts()).toEqual(finalValues)
+  await page.clock.runFor(700)
+  expect(await items.allInnerTexts()).toEqual(finalValues)
+})
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+  test('Summary figures serve the final accessible values and link to All projects', async ({ page }) => {
+    await page.goto('/')
+    const years = new Date().getFullYear() - profile.startYear
+    await expect(summaryFigures(page)).toMatchAriaSnapshot(`
+      - list "Summary figures":
+        - listitem: ${years}+ years building for the web, since ${profile.startYear}
+        - listitem:
+          - link "${entries.length} projects to explore"
+        - listitem: ${technologyCount} technologies used across them
+    `)
+    await projectsFigure(page).click()
+    await expect(page).toHaveURL(/\/projects$/)
+  })
+
   test('Working with me shows each Strength and opens its evidence write-ups', async ({ page }) => {
     await page.goto('/')
     const working = workingWithMe(page)
     if (!profile.strengths?.length) {
-      await expect(working).toHaveCount(0)
+      await expect(summaryFigures(page)).toBeVisible()
+      await expect(working.getByRole('list', { name: 'Strengths', exact: true })).toHaveCount(0)
       return
     }
 
