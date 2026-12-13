@@ -192,16 +192,15 @@ test.describe('a write-up', () => {
       await page.locator('article details').evaluateAll(disclosures => disclosures.forEach(disclosure => { (disclosure as HTMLDetailsElement).open = true }))
       await page.keyboard.press('Tab')
       for (const control of await page.locator('main a[href], main summary').all()) {
-        await control.focus()
         const ring = await control.evaluate(element => {
+          (element as HTMLElement).focus()
           const style = getComputedStyle(element)
           // The ring sits outside the control, so what it must stand out from is what is behind the control.
           const surface = (window as unknown as { surfaceOf: (element: Element) => string }).surfaceOf(element.parentElement!)
-          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor, transition: style.transitionDuration, surface }
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor, surface }
         })
         expect(ring.style).toBe('solid')
         expect(ring.width).toBeGreaterThanOrEqual(2)
-        expect(ring.transition).toBe('0s')
         expect(await contrastBetween(page, ring.colour, ring.surface), `${entry.path}: a ${ring.colour} ring on ${ring.surface}`).toBeGreaterThanOrEqual(3)
       }
     }

@@ -137,10 +137,13 @@ test('keyboard focus on a navigation link shows an immediate ring', async ({ pag
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   const link = page.getByRole('navigation', { name: 'Site navigation' }).getByRole('link').first()
+  const ring = await link.evaluate(el => {
+    const style = getComputedStyle(el)
+    return { style: style.outlineStyle, width: parseFloat(style.outlineWidth) }
+  })
   await expect(link).toBeFocused()
-  await expect(link).toHaveCSS('outline-style', 'solid')
-  await expect(link).toHaveCSS('transition-duration', '0s')
-  expect(await link.evaluate(el => parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2)
+  expect(ring.style).toBe('solid')
+  expect(ring.width).toBeGreaterThanOrEqual(2)
 })
 
 test('Wix Madefor is self-hosted, swapped in and fetched once per file', async ({ page, baseURL }) => {

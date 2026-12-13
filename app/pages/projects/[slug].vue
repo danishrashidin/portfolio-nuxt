@@ -24,7 +24,7 @@ useSeoMeta({
 })
 
 // The live site is the primary destination; the source takes that place only when it is the one supplied.
-const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-6 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10'
+const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-6 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 motion-safe:transition-transform motion-safe:active:scale-[0.97]'
 </script>
 
 <template>
@@ -35,20 +35,20 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
           <h1 :style="{ '--project-transition-name': projectTransitionName(project.path, 'title') }" class="w-fit min-w-0 wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink motion-safe:[view-transition-name:var(--project-transition-name)] lg:col-span-2">{{ project.title }}</h1>
           <p class="max-w-[44ch] text-pretty text-[1.1875rem] leading-normal text-muted">{{ project.description }}</p>
           <nav v-if="project.liveUrl || project.sourceUrl" class="mt-2 flex flex-wrap gap-3 lg:mt-0 lg:justify-self-end" aria-label="Project links">
-            <a v-if="project.liveUrl" :href="project.liveUrl" class="pill gap-2">
+            <a v-if="project.liveUrl" :href="project.liveUrl" class="group pill gap-2">
               Visit project
-              <span aria-hidden="true" class="icon-[lucide--external-link] shrink-0"></span>
+              <span aria-hidden="true" class="arrow-feedback icon-[lucide--external-link] shrink-0"></span>
             </a>
-            <a v-if="project.sourceUrl" :href="project.sourceUrl" class="gap-2" :class="project.liveUrl ? quiet : 'pill'">
+            <a v-if="project.sourceUrl" :href="project.sourceUrl" class="group gap-2" :class="project.liveUrl ? quiet : 'pill'">
               View source
-              <span aria-hidden="true" class="icon-[lucide--external-link] shrink-0"></span>
+              <span aria-hidden="true" class="arrow-feedback icon-[lucide--external-link] shrink-0"></span>
             </a>
           </nav>
         </header>
-        <figure class="glass mt-10 rounded-card p-3 lg:mt-16">
+        <figure class="glass mt-10 overflow-clip rounded-card p-3 lg:mt-16">
           <ProjectImage
             v-bind="project.cover" data-project-cover :style="{ '--project-transition-name': projectTransitionName(project.path, 'cover') }"
-            class="w-full rounded-inner motion-safe:[view-transition-name:var(--project-transition-name)]"
+            class="cover-feedback w-full rounded-inner motion-safe:[view-transition-name:var(--project-transition-name)]"
           />
           <figcaption v-if="project.caption" class="px-2 pb-1 pt-3 text-[0.9375rem] text-muted">{{ project.caption }}</figcaption>
         </figure>

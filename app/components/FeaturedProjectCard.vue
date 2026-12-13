@@ -6,12 +6,12 @@ defineProps<{ project: SelectedProject }>()
 </script>
 
 <template>
-  <article class="flex min-w-0 flex-col">
+  <article class="reveal flex min-w-0 flex-col">
     <figure>
-      <div class="well relative aspect-5/4">
+      <div class="well relative aspect-5/4 overflow-clip">
         <ProjectImage
           v-bind="project.cover" :style="{ '--project-transition-name': projectTransitionName(project.path, 'cover') }"
-          class="absolute inset-0 m-auto h-auto max-h-[84%] w-auto max-w-[84%] rounded-inner bg-card p-2 object-contain shadow-well motion-safe:[view-transition-name:var(--project-transition-name)]"
+          class="cover-feedback absolute inset-0 m-auto h-auto max-h-[84%] w-auto max-w-[84%] rounded-inner bg-card p-2 object-contain shadow-well motion-safe:[view-transition-name:var(--project-transition-name)]"
           loading="lazy" decoding="async"
         />
       </div>
@@ -23,9 +23,9 @@ defineProps<{ project: SelectedProject }>()
     <p class="mt-2 text-muted">{{ project.tagline || project.description }}</p>
     <ScopeNote v-if="project.scope" :scope="project.scope" :path="project.path" :title="project.title" class="mt-3" />
     <div class="mt-auto pt-2">
-      <NuxtLink :to="project.path" class="inline-flex min-h-[2.75rem] items-center gap-2 font-semibold text-accent no-underline hover:underline">
+      <NuxtLink :to="project.path" class="group inline-flex min-h-[2.75rem] items-center gap-2 font-semibold text-accent no-underline hover:underline">
         Read the write-up
-        <span aria-hidden="true" class="icon-[lucide--arrow-right] shrink-0"></span>
+        <span aria-hidden="true" class="arrow-feedback icon-[lucide--arrow-right] shrink-0"></span>
       </NuxtLink>
     </div>
   </article>

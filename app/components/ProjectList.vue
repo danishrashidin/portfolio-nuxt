@@ -2,19 +2,21 @@
 import type { ProjectRow } from '~/utils/types'
 import { projectTransitionName } from '~/utils/projectTransitionName'
 
-defineProps<{ projects: ProjectRow[]; heading?: 'h2' | 'h3' }>()
+defineProps<{ projects: ProjectRow[]; heading?: 'h2' | 'h3'; reveal?: boolean }>()
 </script>
 
 <template>
   <div class="glass @container rounded-card p-4 font-body text-ink-2">
     <ol data-project-index>
-      <li v-for="project in projects" :key="project.path" class="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-light/7 px-1 py-3 first:border-t-0 @md:grid-cols-[2.5rem_minmax(0,1fr)_auto_4.5rem]">
+      <li v-for="project in projects" :key="project.path" :class="{ reveal }" class="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 border-t border-light/7 px-1 py-3 first:border-t-0 @md:grid-cols-[2.5rem_minmax(0,1fr)_auto_4.5rem]">
         <span aria-hidden="true" class="relative col-start-1 row-span-2 row-start-1 @md:row-span-1">
-          <ProjectImage
-            v-bind="project.cover" alt="" :style="{ '--project-transition-name': projectTransitionName(project.path, 'cover') }"
-            class="aspect-square w-full rounded-inner bg-card object-contain motion-safe:[view-transition-name:var(--project-transition-name)]"
-            loading="lazy" decoding="async"
-          />
+          <span class="block overflow-clip rounded-inner">
+            <ProjectImage
+              v-bind="project.cover" alt="" :style="{ '--project-transition-name': projectTransitionName(project.path, 'cover') }"
+              class="cover-feedback aspect-square w-full rounded-inner bg-card object-contain motion-safe:[view-transition-name:var(--project-transition-name)]"
+              loading="lazy" decoding="async"
+            />
+          </span>
           <span class="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full bg-smoke text-[0.625rem] font-medium text-ink-2 inset-ring-1 inset-ring-light/12">{{ project.title.charAt(0).toUpperCase() }}</span>
         </span>
         <div class="col-start-2 row-start-1 min-w-0">
