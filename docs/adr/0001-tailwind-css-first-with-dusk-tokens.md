@@ -12,6 +12,4 @@ The stylesheet holds only:
 - A small base layer: text selection, an immediate high-contrast focus ring, and scroll padding so anchors land below the fixed navigation.
 - The official typography plugin for rendered Markdown, mapped to the Dusk tokens.
 
-The old page rules are loaded into the `components` layer until the pages are rebuilt, so utilities override them and Preflight does not.
-
 Considered and rejected: a Nuxt Tailwind module and a config file (a second place to configure the same theme), keeping Tailwind's default scales (any default palette utility would compile), and hand-written component CSS beside the utilities (two conventions).

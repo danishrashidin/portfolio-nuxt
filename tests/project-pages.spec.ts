@@ -50,7 +50,13 @@ test.describe('the Project archive', () => {
         if (word === status) await expect(row).toContainText(word)
         else await expect(row).not.toContainText(word)
       }
-      if (entry.scope) await expect(row).toContainText(`${entry.scope.value} ${entry.scope.unit ?? ''}`.trim())
+      if (entry.scope) {
+        const summary = row.locator('summary')
+        await expect(summary).toHaveText(`${entry.scope.value} ${entry.scope.unit ?? entry.scope.label}`)
+        await summary.click()
+        await expect(row.getByText(entry.scope.basis, { exact: false })).toBeVisible()
+        await expect(row.getByRole('link', { name: `Read the ${entry.title} notes` })).toHaveAttribute('href', entry.path + entry.scope.sourceAnchor)
+      }
     }
   })
 })

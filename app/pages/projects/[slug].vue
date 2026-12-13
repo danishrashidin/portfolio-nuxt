@@ -21,19 +21,19 @@ useSeoMeta({
 })
 
 // The live site is the primary destination; the source takes that place only when it is the one supplied.
-const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-6 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 focus-visible:outline-focus'
+const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-6 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10'
 </script>
 
 <template>
   <div v-if="project && skills" class="min-h-svh bg-paper font-body text-ink-2">
-    <main id="main-content" class="mx-auto max-w-[84rem] px-6 pb-24 pt-24 lg:px-10 lg:pt-36" tabindex="-1">
+    <main id="main-content" class="mx-auto max-w-[84rem] px-6 pb-24 pt-24 focus-visible:-outline-offset-4 lg:px-10 lg:pt-36" tabindex="-1">
       <article>
         <header class="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
-          <h1 class="min-w-0 break-words text-balance font-display text-[clamp(2.5rem,9vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:col-span-2">{{ project.title }}</h1>
+          <h1 class="min-w-0 wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,4.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:col-span-2">{{ project.title }}</h1>
           <p class="max-w-[44ch] text-pretty text-[1.1875rem] leading-normal text-muted">{{ project.description }}</p>
           <nav v-if="project.liveUrl || project.sourceUrl" class="mt-2 flex flex-wrap gap-3 lg:mt-0 lg:justify-self-end" aria-label="Project links">
-            <a v-if="project.liveUrl" :href="project.liveUrl" class="pill focus-visible:outline-focus">Visit project</a>
-            <a v-if="project.sourceUrl" :href="project.sourceUrl" :class="project.liveUrl ? quiet : 'pill focus-visible:outline-focus'">View source</a>
+            <a v-if="project.liveUrl" :href="project.liveUrl" class="pill">Visit project</a>
+            <a v-if="project.sourceUrl" :href="project.sourceUrl" :class="project.liveUrl ? quiet : 'pill'">View source</a>
           </nav>
         </header>
         <figure class="glass mt-10 rounded-card p-3 lg:mt-16">
@@ -50,7 +50,7 @@ const quiet = 'inline-flex min-h-[3rem] items-center rounded-full bg-light/5 px-
               </ul>
             </section>
           </aside>
-          <ContentRenderer data-project-body :value="project" class="prose prose-dusk min-w-0 lg:col-start-1 lg:row-start-1" />
+          <ContentRenderer data-project-body :value="project" class="prose min-w-0 lg:col-start-1 lg:row-start-1" />
         </div>
       </article>
     </main>

@@ -11,10 +11,8 @@ defineProps<{ project: SelectedProject }>()
       <p class="mt-4 max-w-[36ch] text-[1.1875rem] text-muted">{{ project.description }}</p>
     </div>
     <figure>
-      <div class="well grid aspect-5/4 place-items-center rounded-card p-[8%]">
-        <div class="w-full rounded-inner bg-card p-2 shadow-well">
-          <ProjectImage :image="project.cover" class="h-auto w-full rounded-[0.375rem]" loading="lazy" decoding="async" />
-        </div>
+      <div class="well grid aspect-5/4 place-items-center p-[8%]">
+        <ProjectImage :image="project.cover" class="h-auto w-full rounded-inner bg-card p-2 shadow-well" loading="lazy" decoding="async" />
       </div>
       <figcaption class="mt-4">
         <h3 class="font-body text-[1.0625rem] font-medium leading-snug tracking-normal"><NuxtLink :to="project.path" class="text-ink no-underline hover:underline">{{ project.title }}</NuxtLink></h3>

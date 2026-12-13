@@ -1,11 +1,22 @@
-/* Hallmark · theme: Hedgerow (by request) · hedgerow: hedge · genre: editorial · shape: Notebook · hero: Poster · posture: drenched · job: hire · signature: a cream, roman thesis on leaf paper · imagery: owner’s project captures · copy: verbatim */
-/* Hallmark · pre-emit critique: P5 H5 E4 S4 R5 V4 · weakest: specificity; the inside spread follows real project records and cites the work behind each figure. */
-/* Hallmark · answered F6 · figure titles are project names, not numerical columns. */
-/* Hallmark · dismissed 28a · selected screenshots begin below the complete cover; the opening viewport contains only text. */
+/* Hallmark · shape: project index · genre: modern-minimal · theme: Dusk (by request) · redesign: full
+ * hero: introduction beside a live project index · nav: fixed glass pill · footer: name and image source
+ * imagery: owner’s project captures and portrait · signature: the screenshot wall behind the project list · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: phone density; the full project list follows selected work on narrow screens. */
+/* Hallmark · waive 26b · every tour option is available · The project tour uses a pressed state; none of its buttons submit a form or enter a disabled state. */
+/* Hallmark · waive 44c · the wall fills the first desktop grid row · The introduction ends before the fold because the project list sits alongside it, over the same full-height wall. */
+/* Hallmark · waive 49b · citations and headings are inline links · A long project heading must reflow on a phone. Scope citations wrap with their paragraph, which opens across the list row. */
+/* Hallmark · waive 72 · the measured ranges belong to closed disclosures · Opening a Scope note expands its project row or figure; the visible text remains inside the glass. */
+/* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor the archive need filler sections. */
+/* Hallmark · waive 78 · the small heading labels a list of facts · Technologies identifies the chips beside the article, not another chapter in the project. */
+/* Hallmark · waive 79 · the screenshot wall and project cover are visual content · The introduction shares a screen with real captures; the archive ends when its published projects run out. */
+/* Hallmark · reworded "the interface is only half the story." to "Interfaces, and the systems behind them." · The Profile now introduces the work directly. */
+/* Hallmark · reworded "behind the used-car marketplace" to "Carmine, across three apps" · Selected work now opens with the app tour. */
+/* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
+/* Hallmark · dropped 4 projects in the archive, archive-heading, selected-title · The archive count moved to its own route and the selected work landmark has an accessible name. */
+/* Hallmark · dropped carmineui-components.png · Storybook is the new cover; the gallery remains inline in the CarmineUI write-up. */
+/* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
-/* Until the pages are rebuilt in utilities, the old rules sit in the components layer: above Preflight, below utilities. */
-@import "./legacy.css" layer(components);
 
 @theme {
   --color-*: initial;
@@ -32,10 +43,13 @@
   --font-*: initial;
   --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
   --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
-  --font-weight-*: initial;
-  --font-weight-normal: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
+  /* Keep Tailwind's normal, medium and semibold weights: these are the three local weights. */
+  --font-weight-thin: initial;
+  --font-weight-extralight: initial;
+  --font-weight-light: initial;
+  --font-weight-bold: initial;
+  --font-weight-extrabold: initial;
+  --font-weight-black: initial;
 
   --radius-*: initial;
   --radius-card: 18px;
@@ -109,9 +123,8 @@
   @variant hover { background-color: var(--color-accent-hi); }
 }
 
-/* Rendered Markdown on the dark page: the typography plugin's colours, type and spacing come from the Dusk tokens. Use as `prose prose-dusk`;
-   the extra class selector is what lets these values win over `.prose`, whichever of the two the build emits first. */
-@utility prose-dusk {
+/* Extend the typography plugin's own utility; every rendered write-up uses Dusk. */
+@utility prose {
   &.prose {
     --tw-prose-body: var(--color-ink-2);
     --tw-prose-headings: var(--color-ink);
