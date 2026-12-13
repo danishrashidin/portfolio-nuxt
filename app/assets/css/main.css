@@ -153,6 +153,14 @@
   }
 }
 
+@utility cover-feedback {
+  @variant motion-safe {
+    transition: scale 180ms ease-out;
+    @variant hover { scale: 1.015; }
+    &:active { scale: 1.015; }
+  }
+}
+
 /* Extend the typography plugin's own utility; every rendered write-up uses Dusk. */
 @utility prose {
   &.prose {
@@ -233,4 +241,7 @@
   html { scroll-padding-top: var(--spacing-24); }
   ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-group(*) { animation-duration: 220ms; }
+  }
 }

@@ -4,7 +4,7 @@ import { publishedCount } from '~/utils/publishedCount'
 const [{ data: profile, error: profileError }, { data: projects, error: projectError }] = await Promise.all([
   useProfile(),
   useAsyncData('archive-project-summaries', () => queryCollection('projects')
-    .order('title', 'ASC').select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl').all()),
+    .order('title', 'ASC').select('path', 'title', 'description', 'tagline', 'scope', 'liveUrl', 'sourceUrl', 'cover').all()),
 ])
 if (profileError.value) throw profileError.value
 if (projectError.value) throw projectError.value
