@@ -3,11 +3,17 @@
   "role": "Senior Software Engineer",
   "location": "Kuala Lumpur",
   "startYear": 2022,
-  "headline": "The interface is only half the story.",
-  "intro": "I’m Danish Rashidin, a Senior Software Engineer in Kuala Lumpur.",
+  "headline": "Interfaces, and the systems behind them.",
+  "intro": "I’m Danish Rashidin, a Senior Software Engineer in Kuala Lumpur, building for the web since 2022.",
   "email": "danishrashidin@gmail.com",
   "github": "https://github.com/danishrashidin",
   "linkedin": "https://www.linkedin.com/in/danishrashidin/",
+  "portrait": {
+    "src": "/media/profile/portrait.webp",
+    "alt": "Portrait of Danish Rashidin",
+    "width": 320,
+    "height": 320
+  },
   "selectedPaths": [
     "/projects/carmine",
     "/projects/carmineui"

@@ -1,6 +1,7 @@
 ---
 title: "QMNCTeams"
 description: "A calculator to compare between different facilities for gold investment."
+tagline: "Gold investment calculator and admin"
 cover:
   src: "/media/projects/qmncteams-calculator.png"
   alt: "QMNCTeam calculator with gold purchase and sale prices and a facilities comparison."
@@ -18,6 +19,7 @@ caption: "The public calculator compares gold investment facilities. Its compani
 scope:
   value: 2
   label: "sites in QMNCTeams"
+  unit: "sites"
   basis: "The project notes name QMNCTeam, the public calculator, and QMNCAdmin, the back office for user management."
   sourceAnchor: "#what-is-it-about"
 ---
