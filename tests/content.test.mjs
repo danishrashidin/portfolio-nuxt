@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { readContent } from '../scripts/content.ts'
 
-function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'Ink' }] } = {}) {
+function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'Ink' }], profile = {} } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'content-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const projects = join(root, 'content', 'projects')
@@ -16,7 +16,7 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
   writeFileSync(join(root, 'content', 'profile.json'), JSON.stringify({
     name: 'Editor', role: 'Engineer', location: 'City', startYear: 2020, headline: 'Notebook',
     intro: 'An introduction.', email: 'editor@example.org', github: 'https://github.com/editor',
-    linkedin: 'https://www.linkedin.com/in/editor/', selectedPaths,
+    linkedin: 'https://www.linkedin.com/in/editor/', selectedPaths, ...profile,
   }))
   function project(slug, { title = 'Field notes', skills = '[ink]', cover = '/media/proof.svg', body = 'A note on printmaking.', extra = '' } = {}) {
     writeFileSync(join(projects, `${slug}.md`), `---\ntitle: ${JSON.stringify(title)}\ndescription: >-\n  Work on the press.\ncover:\n  src: ${cover}\n  alt: Proof sheet\n  width: 3\n  height: 2\nskills: ${skills}\n${extra}---\n\n${body}\n`)
@@ -103,3 +103,50 @@ test('a scope citation must link to an existing heading in the same article', t 
   project('alpha', { body: '## The first run\n\nThere were two printings.', extra })
   assert.throws(() => readContent(root), /(?:anchor|heading).*#editions/i)
 })
+
+const proof = { src: '/media/proof.svg', alt: 'Proof sheet', width: 3, height: 2 }
+const parts = screenshot => `parts:\n  - name: Press\n    line: Where the plates are inked.\n    screenshot: ${JSON.stringify(screenshot)}\n`
+
+test('a profile and projects without the redesign fields stay valid', t => {
+  const { root } = fixture(t)
+  const { profile, projects } = readContent(root)
+  assert.equal(profile.portrait, undefined)
+  assert.equal(projects.length, 2)
+})
+
+test('keeps a portrait, tagline, parts, contributions and scope unit an editor supplies', t => {
+  const { root, project } = fixture(t, { profile: { portrait: proof } })
+  project('alpha', {
+    extra: `tagline: Printing, kept short\n${parts(proof)}contributions:\n  heading: What the press covered\n  items:\n    - { label: Inking, detail: Plates by hand }\n`
+      + 'scope: { value: 2, label: editions, unit: editions, basis: Two printings, sourceAnchor: "#editions" }\n',
+    body: '## Editions\n\nThere were two printings.',
+  })
+  const { profile, projects } = readContent(root)
+  assert.deepEqual(profile.portrait, proof)
+  const [alpha] = projects
+  assert.equal(alpha.tagline, 'Printing, kept short')
+  assert.deepEqual(alpha.parts[0].screenshot, proof)
+  assert.deepEqual(alpha.contributions.items, [{ label: 'Inking', detail: 'Plates by hand' }])
+  assert.equal(alpha.scope.unit, 'editions')
+})
+
+test('rejects a portrait whose file was removed from public media', t => {
+  const { root } = fixture(t, { profile: { portrait: { ...proof, src: '/media/portrait-removed.webp' } } })
+  assert.throws(() => readContent(root), /missing.*portrait-removed\.webp/i)
+})
+
+test('reports a part whose screenshot file is missing, even for an unselected project', t => {
+  const { root, project } = fixture(t)
+  project('beta', { extra: parts({ ...proof, src: '/media/part-removed.png' }) })
+  assert.throws(() => readContent(root), /missing.*part-removed\.png/i)
+})
+
+for (const [name, image] of [['alt text', { ...proof, alt: '' }], ['a positive width', { ...proof, width: 0 }]]) {
+  test(`a portrait or part screenshot needs ${name}`, t => {
+    const portrait = fixture(t, { profile: { portrait: image } })
+    assert.throws(() => readContent(portrait.root), /portrait.*(?:alt|dimensions)/i)
+    const part = fixture(t)
+    part.project('beta', { extra: parts(image) })
+    assert.throws(() => readContent(part.root), /screenshot.*(?:alt|dimensions)/i)
+  })
+}

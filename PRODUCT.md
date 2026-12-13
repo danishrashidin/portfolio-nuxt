@@ -21,8 +21,9 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 ## Capabilities and Constraints
 
 - Keep previously public projects accessible, including their existing links. A project may be useful even without a long case study.
-- Danish chooses which projects appear on the homepage; the archive still contains all public projects. The launch selection is Carmine and CarmineUI. Introduce Danish before showing either project.
-- The approved Notebook cover opens with “The interface is only half the story.” Figures and project names belong inside the notebook, not in the opening header. Motion marks the transition into the work; it may not delay or hide the text.
+- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a Project from the Project archive.
+- The first screen introduces Danish before the Projects list: “Interfaces, and the systems behind them.” His Profile supplies the introduction; “Email me” and “See the work” are the two immediate actions. On wide screens, every public Project appears beside the introduction, with its name, destination status and Scope figure when available. On narrow screens the list follows the selected work so the work begins on the first screen.
+- Use only screenshots from Danish’s projects and his own portrait. The screenshot wall is decorative; the app tour, captions and write-ups let readers inspect the work. Use the portrait in the contact card, not a stock photograph.
 - Store portfolio content in Git with Nuxt Content. Danish signs in to Nuxt Studio on his own domain and publishes directly to the production branch. A successful build makes the edit public; no pull request is required.
 - Target Cloudflare Workers with Wrangler. Do not reintroduce an always-on Strapi service. A small recurring cost is acceptable only when Danish has seen its price and what it buys; no paid plan has been approved.
 
@@ -35,7 +36,7 @@ The Carmine notes name three connected web apps: marketplace, Admin and Bidding.
 ## Product Principles
 
 - Show the work and make individual contributions clear where the source material supports them.
-- Use the voice of an engineering notebook: explain the work in plain language, with real project imagery and precise captions. Do not substitute a GitHub activity chart or self-rated skill badges for evidence.
+- Explain the work in plain language, with precise captions and links to the relevant write-up. Do not substitute a GitHub activity chart or self-rated skill badges for evidence.
 - Distinguish work selected for attention from the complete record of public projects.
 - Keep an existing project link useful when a project leaves the homepage.
 - Let the owner correct the content without running a CMS server.

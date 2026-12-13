@@ -1,73 +1,86 @@
 ---
-name: Danish Rashidin’s notebook
-description: A dark, type-led cover opens onto light sheets of project notes and real product captures.
+name: Danish Rashidin’s portfolio
+description: Real project screenshots, a smoked-glass project index and a portrait contact card on Hallmark’s Dusk slate.
 colors:
-  leaf: '#122e24'
-  cover-rule: '#345344'
-  cream: '#f4f1da'
-  signal: '#cde781'
-  paper: '#f1f3e9'
-  surface: '#fcfdf7'
-  ink: '#182922'
-  muted: '#45564b'
-  rule: '#acb8a9'
+  paper: 'oklch(17.5% 0.014 268)'
+  paper-2: 'oklch(21% 0.016 268)'
+  paper-3: 'oklch(25% 0.017 268)'
+  ink: 'oklch(96% 0.006 75)'
+  ink-2: 'oklch(85% 0.010 262)'
+  muted: 'oklch(70% 0.016 262)'
+  rule: 'oklch(30% 0.016 266)'
+  light: 'oklch(100% 0 0)'
+  shade: 'oklch(10% 0.022 268)'
+  smoke: 'oklch(22% 0.018 268)'
+  accent: 'oklch(77% 0.10 274)'
+  accent-ink: 'oklch(19% 0.035 274)'
+  accent-hi: 'oklch(84% 0.085 274)'
+  focus: 'oklch(80% 0.10 274)'
+  well: 'oklch(95.5% 0.008 75)'
+  well-ink: 'oklch(21% 0.016 268)'
+  well-muted: 'oklch(47% 0.016 265)'
+  well-rule: 'oklch(87.5% 0.009 75)'
+  card: 'oklch(99.5% 0.003 75)'
 typography:
   display:
-    fontFamily: Newsreader
-    fontWeight: 400
-    lineHeight: '0.99'
-    letterSpacing: '-0.04em'
+    fontFamily: 'Wix Madefor Display, ui-sans-serif, system-ui, sans-serif'
+    fontWeight: 500
+    lineHeight: '1.06'
+    letterSpacing: '-0.022em'
   body:
-    fontFamily: system sans-serif
+    fontFamily: 'Wix Madefor Text, ui-sans-serif, system-ui, sans-serif'
     fontWeight: 400
-    fontSize: 17px
-    lineHeight: '1.6'
+rounded:
+  card: '18px'
+  inner: '10px'
 ---
 
-# Design System: Danish Rashidin’s notebook
+# Design System: Danish Rashidin’s portfolio
 
 ## Overview
 
-**Creative North Star: “The notebook cover.”** Meet the engineer first. Open the notebook to see what he built, read his notes and find his email. The cover carries its argument in type; the bright sheets inside carry the evidence in words and pictures. The approved surface is [the Notebook direction](.impeccable/surfaces/pages-index-vue.md), in Hallmark’s Hedgerow material.
+**Creative North Star: “The project index.”** Danish introduces himself in front of a wall of his own screenshots. A hiring manager can email him, scan the breadth of the work or inspect one app in detail. The [approved Hallmark Dusk direction](https://github.com/danishrashidin/portfolio-nuxt/issues/5) carries through the Project archive and the write-ups.
+
+Use Tailwind v4 utilities in the Vue templates. The [stylesheet](app/assets/css/main.css) defines the Dusk theme, the glass, well and pill treatments, fonts, shared focus and anchor behavior, and the typography plugin’s Markdown treatment. See the [Tailwind decision](docs/adr/0001-tailwind-css-first-with-dusk-tokens.md) before adding styling conventions.
 
 ## Colors
 
-Use cream ink on a deep leaf cover. Chartreuse marks the opening link and text selections, not headlines or statistics. The cover rules recede against the green. Inside, use dark ink on paper, muted green for supporting prose and one fine rule to separate entries. The profile uses the lighter surface. Product captures retain their own colors.
+Three steps of slate form the dark ground. On slate, use near-white ink for headings, softer ink for body text and muted text for descriptions and captions. Periwinkle is the only signal: primary actions, destination checks, the chosen tour item, text selections and keyboard focus. Use a brighter tint on pill hover. No content calls for an apricot waiting state. On bone, switch to dark ink, muted slate text and a dark focus ring. Preserve the screenshots’ own colors in figures.
 
 ## Typography
 
-Set the name, thesis and headings in **Newsreader**, roman, regular weight. Use the platform sans for introductions, native links, technology names and articles. An individual word in the thesis never changes face, weight or color.
+Set headlines in **Wix Madefor Display** (500). The opening headline is 40 to 56 px on narrow screens and 64 px from 60rem; section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
 
-- Cover: 64–154 px on wide screens, constrained by available height; 50–83 px on phones. Balance the two lines where space permits; let them reflow as type grows.
-- Sheet titles: 42–84 px; feature titles: 26–42 px. Do not turn archive items into display posters.
-- Prose: 17 px with 1.6 leading, 68ch maximum measure. Short introductions can grow to 23 px, with smaller 15 px source notes. Use sentence case, and no tracking on functional labels.
+Use **Wix Madefor Text** (400, 500 and 600) for introductions, body text, controls and the index. Leads are 19 px, project names 17 px and list details 13 px. Write-ups use 17 px text with 1.7 leading at a measure of up to 65ch. Request tabular numerals for Scope figures; don’t use monospaced labels or tracked capitals.
 
-[Newsreader](https://github.com/productiontype/Newsreader) is copyright 2020 The Newsreader Project Authors. The local Latin 400 WOFF2 is the unaltered `newsreader-latin-400-normal.woff2` from `@fontsource/newsreader` 5.3.1. [SIL Open Font License 1.1](public/fonts/Newsreader-OFL.txt). No hosted font stylesheet or CDN is needed.
+Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadefor/). The Latin WOFF2 files are self-hosted from Fontsource 5.3.1 under the SIL Open Font License 1.1: [Display licence](public/fonts/WixMadeforDisplay-OFL.txt) and [Text licence](public/fonts/WixMadeforText-OFL.txt).
 
 ## Layout
 
-The centered page is capped at 1520 px; shared gutters grow from 22 to 94 px. Keep the masthead, text, rules and the inside sheets on those same edges. The cover takes at least one small viewport height and may grow when the reader enlarges the text. Its masthead sits at the top; the thesis owns the middle; one sentence and the opening action sit across the foot rule.
+At 60rem and wider, the Introduction and Projects list share a first row at least one small viewport tall. Give the introduction five columns to the list’s seven, with a 64 px gap. Below 60rem, let the introduction take its content height: the selected work begins on the first screen and the same list follows it. The complete list stays in archive order independently of the Profile’s selection.
 
-At 704 px and below, place the action beneath the introduction. The picture spread changes from unequal 1.35:1 columns to a vertical reading order. Project rows become name, description, then source note. Each cover has its own aspect ratio: do not crop a control or stretch one image to match its neighbor. The archive is a list, independent of the selected spread.
+The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. The archive and write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
 ## Elevation & Depth
 
-Flat paper, no shadows. The change from cover to sheet and the lighter profile page supply the depth. Tight relationships use 8 or 16 px; unrelated sections use 56–96 px. One-pixel rules separate the index rows and frame the original captures without imitating a browser window.
+Use smoked glass for the fixed navigation, project list, tour pane and write-up figures and facts. A lit top edge and soft dark shadow distinguish the surface from the ground. Apply 22 px backdrop blur only where supported; use solid smoke when blur is unavailable or the reader requests reduced transparency. For the supporting screenshot and contact card, use bone as a flat, unframed backdrop. Only the near-white image mount or contact card casts a shadow.
 
 ## Shapes
 
-Square image edges and plain text links. Only the chartreuse opening action is a pill. A small notched ribbon sits on the inside edge; it is decorative and is not another control.
+Give outer cards 18 px corners and inner frames 10 px corners. Keep screenshots proportional and controls pill-shaped. The circular portrait and project initials identify people and entries; the small technology chips are labels, not buttons.
 
 ## Components
 
-- **Cover action.** “Open the notebook” is an anchor. Under ordinary motion preferences the cover rule draws once in 500 ms; reaching `#inside` marks the landing sheet with a 300 ms ribbon movement. Press feedback lasts 130 ms. All three use `cubic-bezier(.23, 1, .32, 1)`. Under reduced motion the final rule and bookmark are already present. No motion hides text, delays navigation or moves a neighbor.
-- **Figure.** The image, its project link and its factual caption stay together. Where a project has a scope figure, a native disclosure gives its basis and links to the cited heading in the notes. A reported rebuild measurement is a separate, dated record, never a project scope claim.
-- **Navigation.** A skip link precedes the masthead. Use native anchors and summaries, with an immediate 3 px keyboard ring and 4 px clearance. The narrow masthead keeps its links visible; no hamburger or drawer.
-- **Article.** Show the actual title and cover, the supplied destinations, the assigned technologies in order and the complete write-up. Headings, links, lists and inline images keep the meaning of the original notes.
+- **Navigation and actions.** A skip link precedes the fixed, centered glass pill named “Site navigation”. Leave 40 px after the name. About leads to the contact card; write-ups offer Archive instead. “See the work” and “Skip to the work” focus the Selected work landmark (`#inside`), or the Projects list at that same anchor when nothing is selected. “Email me” is a mail link. Allow 96 px of scroll clearance and give controls an immediate 2 px focus outline with 2 px clearance.
+- **Screenshot wall.** Arrange the distinct Project covers, part screenshots and inline write-up images in three angled columns behind a slate veil. Only the outer columns drift, by 8% over 48 seconds, alternating direction. Keep the wall still under reduced motion and hidden from assistive technology. It carries no information required to navigate.
+- **Projects list.** Each row pairs an initial with a linked title and a short tagline (or description). Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available. The archive uses the same list at full width beneath the published count.
+- **Selected work.** Follow the Profile’s selection order. Only the lead Selected project gets an app tour, and only if it has parts. Native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script the list shows every name and description beside the first screenshot, with no app-switch controls. Show all other Selected projects as captioned covers on bone panels. A Scope disclosure gives its basis and links to the cited write-up heading.
+- **Contributions and contact.** When the lead Selected project has contributions, pair each label with its detail in a ruled list and link to the full write-up. The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
+- **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. The facts panel holds the Scope disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
 
 ## Image provenance
 
-These are Danish’s previously published portfolio assets, imported from the local catalogue. Cover ownership comes from the recorded project-to-media association; inline ownership comes from the relevant image block. No stock, generated or reference-mockup image ships. Captions and alt text live with the project in `content/projects/`.
+The project images are Danish’s previously published portfolio assets, imported from the local catalogue. Cover ownership comes from the recorded project-to-media association; inline ownership comes from the relevant image block. The wall, figures and inline write-up images offer a same-basename WebP when one ships alongside the PNG. An editor can publish the PNG alone; readers then receive the original. Project captions and alt text live in `content/projects/`.
 
 | Local file under `public/media/projects/` | Published source / placement | Original asset | Pixels |
 | --- | --- | --- | --- |
@@ -76,11 +89,13 @@ These are Danish’s previously published portfolio assets, imported from the lo
 | `carmine-bidding.png` | Carmine, “Carmine Bidding” | `Screenshot 2024-02-06 210201.png` | 1848 × 952 |
 | `qmncteams-calculator.png` | QMNCTeams, project 2 cover | `QMNCTeam.png` | 2506 × 1479 |
 | `sentry-apollo-graphql-link.png` | sentry-apollo-graphql-link, project 3 repository cover | `sentry-apollo-graphql-link.png` | 1200 × 600 |
-| `carmineui-components.png` | CarmineUI, project 4 cover | `Capture-2024-02-09-120746.png` | 2466 × 1628 |
-| `carmineui-storybook.png` | CarmineUI, “Documentation” | `Capture-2024-02-09-120917.png` | 2486 × 1596 |
+| `carmineui-components.png` | CarmineUI, original project 4 cover; now inline in the write-up | `Capture-2024-02-09-120746.png` | 2466 × 1628 |
+| `carmineui-storybook.png` | CarmineUI, “Documentation”; now also the cover and selected figure | `Capture-2024-02-09-120917.png` | 2486 × 1596 |
+
+`public/media/profile/portrait.webp` is a 320 × 320 face-and-shoulders crop of the photograph Danish supplied for the contact card. The crop excludes the street, vehicles and number plates; the WebP was re-encoded with metadata stripped. Its path, dimensions and alt text belong to the Profile in `content/profile.json`.
 
 `public/favicon.ico` is the retained 32 × 32 icon from the previous portfolio. The skill catalogue also preserves two local vector assets (`sentry.svg`, `strapi.svg`); the reader uses skill names, not badge graphics.
 
 ## Do’s and don’ts
 
-Do keep the cover free of figures and project names. Do put the author’s evidence beside the relevant work, even after the selection is reordered. Don’t add synthetic metrics, proficiency rankings, status badges, stock photos or another decorative layer. Don’t hide a sheet pending JavaScript or rely on an animation to complete a reading action.
+Do introduce Danish before asking the reader to choose a Project. Pair claims with a screenshot or a link to the relevant passage. Don’t turn a Scope figure into an impact claim, add self-rated skills, or substitute stock photography, generated visuals or reference mockups for Danish’s work. Don’t hide content until JavaScript runs or rely on motion to complete navigation.

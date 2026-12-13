@@ -1,221 +1,205 @@
-/* Hallmark · theme: Hedgerow (by request) · hedgerow: hedge · genre: editorial · shape: Notebook · hero: Poster · posture: drenched · job: hire · signature: a cream, roman thesis on leaf paper · imagery: owner’s project captures · copy: verbatim */
-/* Hallmark · pre-emit critique: P5 H5 E4 S4 R5 V4 · weakest: specificity; the inside spread follows real project records and cites the work behind each figure. */
-/* Hallmark · answered F6 · figure titles are project names, not numerical columns. */
-/* Hallmark · dismissed 28a · selected screenshots begin below the complete cover; the opening viewport contains only text. */
-:root {
-  --leaf: #122e24;
-  --cover-rule: #345344;
-  --cream: #f4f1da;
-  --signal: #cde781;
-  --paper: #f1f3e9;
-  --surface: #fcfdf7;
-  --ink: #182922;
-  --muted: #45564b;
-  --rule: #acb8a9;
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --gutter: clamp(1.375rem, 6vw, 5.875rem);
-  --container: 95rem;
-  --sheet-pad: clamp(3.5rem, 7vw, 6rem);
-  --column-gap: clamp(1.75rem, 4vw, 4.25rem);
-  --space-xs: .5rem;
-  --space-s: 1rem;
-  --space-m: 1.5rem;
-  --space-l: 2rem;
-  --space-xl: 3rem;
-  --press: 130ms;
-  --mark: 300ms;
-  --draw: 500ms;
-  --ease-out: cubic-bezier(.23, 1, .32, 1);
-  --display-size: clamp(4rem, min(10.1vw, 17svh), 9.625rem);
-  --headline-size: clamp(2.6rem, 5.7vw, 5.25rem);
-  --title-size: clamp(1.65rem, 2.8vw, 2.65rem);
-  --intro-size: clamp(1.125rem, 1.6vw, 1.45rem);
-  color-scheme: light;
+/* Hallmark · shape: project index · genre: modern-minimal · theme: Dusk (by request) · redesign: full
+ * hero: introduction beside a live project index · nav: fixed glass pill · footer: name and image source
+ * imagery: owner’s project captures and portrait · signature: the screenshot wall behind the project list · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: phone density; the full project list follows selected work on narrow screens. */
+/* Hallmark · waive 26b · every tour option is available · The project tour uses pressed buttons only after mounting. Without script it is a list of app descriptions. */
+/* Hallmark · waive 44c · the wall fills the first desktop grid row · The introduction ends before the fold because the project list sits alongside it, over the same full-height wall. */
+/* Hallmark · waive 49b · citations and headings are inline links · A long project heading must reflow on a phone. Scope citations wrap with their paragraph, which opens across the list row. */
+/* Hallmark · waive 72 · the measured ranges belong to closed disclosures · Opening a Scope note expands its project row or figure; the visible text remains inside the glass. */
+/* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor the archive need filler sections. */
+/* Hallmark · waive 78 · the small heading labels a list of facts · Technologies identifies the chips beside the article, not another chapter in the project. */
+/* Hallmark · waive 79 · the screenshot wall and project cover are visual content · The introduction shares a screen with real captures; the archive ends when its published projects run out. */
+/* Hallmark · reworded "the interface is only half the story." to "Interfaces, and the systems behind them." · The Profile now introduces the work directly. */
+/* Hallmark · reworded "behind the used-car marketplace" to "Carmine, across three apps" · Selected work now opens with the app tour. */
+/* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
+/* Hallmark · dropped 4 projects in the archive, archive-heading, selected-title · The archive count moved to its own route and the selected work landmark has an accessible name. */
+/* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-*: initial;
+  --color-paper: oklch(17.5% 0.014 268);
+  --color-paper-2: oklch(21% 0.016 268);
+  --color-paper-3: oklch(25% 0.017 268);
+  --color-ink: oklch(96% 0.006 75);
+  --color-ink-2: oklch(85% 0.010 262);
+  --color-muted: oklch(70% 0.016 262);
+  --color-rule: oklch(30% 0.016 266);
+  --color-light: oklch(100% 0 0);
+  --color-shade: oklch(10% 0.022 268);
+  --color-smoke: oklch(22% 0.018 268);
+  --color-accent: oklch(77% 0.10 274);
+  --color-accent-ink: oklch(19% 0.035 274);
+  --color-accent-hi: oklch(84% 0.085 274);
+  --color-focus: oklch(80% 0.10 274);
+  --color-well: oklch(95.5% 0.008 75);
+  --color-well-ink: oklch(21% 0.016 268);
+  --color-well-muted: oklch(47% 0.016 265);
+  --color-well-rule: oklch(87.5% 0.009 75);
+  --color-card: oklch(99.5% 0.003 75);
+
+  --font-*: initial;
+  --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+  /* Keep Tailwind's normal, medium and semibold weights: these are the three local weights. */
+  --font-weight-thin: initial;
+  --font-weight-extralight: initial;
+  --font-weight-light: initial;
+  --font-weight-bold: initial;
+  --font-weight-extrabold: initial;
+  --font-weight-black: initial;
+
+  --radius-*: initial;
+  --radius-card: 18px;
+  --radius-inner: 10px;
+
+  --shadow-*: initial;
+  --shadow-glass: inset 0 1px 0 oklch(100% 0 0 / 0.10), inset 0 0 0 1px oklch(100% 0 0 / 0.06), 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
+  --shadow-well: 0 1px 0 oklch(87.5% 0.009 75), 0 24px 48px -28px oklch(30% 0.03 268 / 0.35);
+
+  /* The Hallmark steps (2, 4, 8, 12, 16, 24, 40, 64, 96, 144 px) as numeric keys; no named spacing tokens, they would resize max-w-*. */
+  --spacing-*: initial;
+  --spacing-0: 0px;
+  --spacing-0\.5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-6: 1.5rem;
+  --spacing-10: 2.5rem;
+  --spacing-16: 4rem;
+  --spacing-24: 6rem;
+  --spacing-36: 9rem;
+
+  --breakpoint-lg: 60rem;
+
+  /* The screenshot wall's slow drift: use with motion-safe: only. */
+  --animate-drift: drift 48s linear infinite alternate;
+  @keyframes drift { to { transform: translateY(-8%); } }
 }
 
-@font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/newsreader-latin-400-normal.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
+/* Smoked glass: blur, a lit top edge and a soft shadow. A solid surface stands in where blur is unsupported or transparency is reduced. Add the radius separately. */
+@utility glass {
+  background-color: var(--color-smoke);
+  box-shadow: var(--shadow-glass);
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklab, var(--color-smoke) 58%, transparent);
+    -webkit-backdrop-filter: blur(22px) saturate(1.35);
+    backdrop-filter: blur(22px) saturate(1.35);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-smoke);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; overflow-x: clip; }
-html { background: var(--paper); color: var(--ink); }
-body { font: 400 1.0625rem/1.6 var(--font-body); }
-::selection { background: var(--signal); color: var(--leaf); }
-:where(h1, h2, h3, h4, p, ul, ol, figure, dl, dd) { margin: 0; }
-:where(h1, h2, h3, h4) {
-  min-width: 0;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: -.035em;
-  line-height: 1.05;
+/* Bone panel for the light surfaces; its focus ring turns dark. */
+@utility well {
+  background-color: var(--color-well);
+  color: var(--color-well-ink);
+  & :focus-visible { outline-color: var(--color-well-ink); }
 }
-:where(img) { max-width: 100%; height: auto; }
-a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1px; }
-:where(a, summary, button, [tabindex]):focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
-:where(main, #inside):focus-visible { outline-offset: -4px; }
-.skip-link {
-  position: absolute;
-  inset: var(--space-xs) auto auto var(--gutter);
-  z-index: 1;
-  padding: var(--space-xs) var(--space-s);
-  color: var(--leaf);
-  background: var(--signal);
-  transform: translateY(calc(-100% - 1rem));
-}
-.skip-link:focus { transform: none; }
 
-.page-width { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
-.cover { color: var(--cream); background: var(--leaf); }
-.cover-layout { display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; }
-.masthead, .masthead nav, .cover-footer, .profile-links, .article-links {
-  display: flex;
-  align-items: center;
-}
-.masthead, .cover-footer { justify-content: space-between; gap: var(--space-s); }
-.masthead { padding-block: clamp(.875rem, 2.6svh, var(--space-l)); border-bottom: 1px solid var(--rule); }
-.cover .masthead { border-color: var(--cover-rule); }
-.mast-name { font: 400 clamp(1.5rem, 2.4vw, 2.125rem)/1 var(--font-display); letter-spacing: -.035em; }
-.masthead a, .profile-links a, .article-links a, .read-index { display: inline-flex; align-items: center; min-height: 44px; }
-.masthead .mast-name { text-decoration: none; }
-.masthead nav { flex-wrap: wrap; justify-content: flex-end; gap: clamp(.875rem, 3vw, 2.625rem); font-size: .9375rem; }
-.cover-title {
-  align-self: center;
-  max-width: 7.7em;
-  padding-block: clamp(var(--space-l), 5svh, 4rem);
-  font-size: var(--display-size);
-  line-height: .99;
-  letter-spacing: -.04em;
-}
-.cover-footer { position: relative; padding-block: var(--space-m) clamp(var(--space-l), 5.6svh, 4.25rem); }
-.cover-rule { position: absolute; inset: 0 0 auto; height: 1px; background: var(--cover-rule); transform-origin: left; }
-.cover-intro { max-width: 35ch; font-size: var(--intro-size); line-height: 1.38; text-wrap: pretty; }
-.open-notebook {
+/* The primary action: periwinkle fill, dark ink. */
+@utility pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 46px;
-  padding: .625rem var(--space-m);
-  border-radius: 999px;
-  background: var(--signal);
-  color: var(--leaf);
-  font-size: 1rem;
-  font-weight: 650;
-  text-decoration: none;
+  min-height: 3rem;
+  padding-inline: var(--spacing-6);
+  border-radius: calc(infinity * 1px);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-light) 35%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration-line: none;
   white-space: nowrap;
+  @variant hover { background-color: var(--color-accent-hi); }
 }
-.open-notebook:focus-visible { outline-color: var(--signal); }
 
-.inside { position: relative; }
-.bookmark {
-  position: absolute;
-  top: 0;
-  right: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
-  width: 1.125rem;
-  height: 2.625rem;
-  background: var(--leaf);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  pointer-events: none;
+/* Extend the typography plugin's own utility; every rendered write-up uses Dusk. */
+@utility prose {
+  &.prose {
+    --tw-prose-body: var(--color-ink-2);
+    --tw-prose-headings: var(--color-ink);
+    --tw-prose-lead: var(--color-ink-2);
+    --tw-prose-links: var(--color-accent);
+    --tw-prose-bold: var(--color-ink);
+    --tw-prose-counters: var(--color-muted);
+    --tw-prose-bullets: var(--color-muted);
+    --tw-prose-hr: var(--color-rule);
+    --tw-prose-quotes: var(--color-ink);
+    --tw-prose-quote-borders: var(--color-rule);
+    --tw-prose-captions: var(--color-muted);
+    --tw-prose-kbd: var(--color-ink);
+    --tw-prose-kbd-shadows: var(--color-rule);
+    --tw-prose-code: var(--color-ink);
+    --tw-prose-pre-code: var(--color-ink-2);
+    --tw-prose-pre-bg: var(--color-paper-2);
+    --tw-prose-th-borders: var(--color-rule);
+    --tw-prose-td-borders: var(--color-rule);
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
+  & :is(p, ul, ol) { margin-block: var(--spacing-4); }
+  & p { text-wrap: pretty; }
+  & li { margin-block: var(--spacing-2); }
+  & :is(h1, h2, h3, h4) { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.022em; line-height: 1.15; text-wrap: balance; }
+  & h2 { margin-block: var(--spacing-16) var(--spacing-4); font-size: 2rem; }
+  & h3 { margin-block: var(--spacing-10) var(--spacing-2); font-size: 1.5rem; }
+  & h4 { margin-block: var(--spacing-10) var(--spacing-2); font-size: 1.25rem; }
+  & :is(h1, h2, h3, h4) a { color: inherit; font-weight: inherit; text-decoration: none; }
+  & a { text-underline-offset: 0.22em; }
+  /* A targeted heading takes the signal colour and a bar beside it, so colour is not the only mark. */
+  & :is(h1, h2, h3, h4):target {
+    margin-inline-start: calc(-1 * (var(--spacing-4) + 2px));
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: 2px solid var(--color-accent);
+    color: var(--color-accent);
+  }
+  & img { margin-block: var(--spacing-6); border-radius: var(--radius-inner); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-light) 10%, transparent); }
 }
-.sheet { padding-block: var(--sheet-pad); }
-.sheet-title { max-width: 20ch; font-size: var(--headline-size); }
-.sheet-intro { max-width: 53ch; margin-top: var(--space-s); color: var(--muted); font-size: var(--intro-size); line-height: 1.5; }
-.selected-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  gap: var(--space-xl) var(--column-gap);
-  align-items: start;
-  margin-top: var(--space-xl);
-}
-.selected-spread > :only-child { grid-column: 1 / -1; max-width: 52rem; }
-.project-image { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--surface); }
-.project-caption { padding-top: var(--space-m); }
-.figure-title { font-size: var(--title-size); }
-.figure-title a, .index-title a { text-decoration-color: var(--rule); }
-.project-caption > p { max-width: 49ch; margin-top: var(--space-xs); color: var(--muted); }
-.scope-note { margin-top: var(--space-s); border-top: 1px solid var(--rule); }
-.scope-note summary { width: fit-content; min-height: 44px; padding-block: .625rem; font-size: .9375rem; font-weight: 600; cursor: pointer; }
-.scope-note p { max-width: 55ch; margin-bottom: var(--space-s); color: var(--muted); font-size: .9375rem; }
-.scope-note a { color: var(--ink); }
 
-.archive-sheet, .profile-sheet { border-top: 1px solid var(--rule); }
-.index-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-s) var(--column-gap); }
-.index-heading .sheet-title { max-width: none; }
-.read-index { font-size: 1rem; }
-.project-index { list-style: none; padding: 0; border-bottom: 1px solid var(--rule); margin-top: var(--space-l); }
-.project-index > li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  align-items: baseline;
-  gap: var(--space-xs) var(--column-gap);
-  padding-block: var(--space-m);
-  border-top: 1px solid var(--rule);
+@font-face {
+  font-family: "Wix Madefor Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/wix-madefor-display-latin-500-normal.woff2") format("woff2");
 }
-.index-title { font-size: clamp(1.625rem, 2.5vw, 2.375rem); }
-.index-description { max-width: 58ch; color: var(--muted); }
-.index-description .scope-note { border-top: 0; margin-top: 0; }
-.profile-sheet { background: var(--surface); }
-.profile-copy { max-width: 48ch; margin-top: var(--space-s); font-size: var(--intro-size); }
-.profile-links, .article-links { flex-wrap: wrap; gap: var(--space-xs) var(--space-m); margin-top: var(--space-s); }
-.profile-links a:first-child { font-weight: 650; }
+@font-face {
+  font-family: "Wix Madefor Text";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/wix-madefor-text-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Wix Madefor Text";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/wix-madefor-text-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Wix Madefor Text";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/wix-madefor-text-latin-600-normal.woff2") format("woff2");
+}
 
-.archive-intro { max-width: 55ch; margin-top: var(--space-s); color: var(--muted); }
-.article-header { padding-block: var(--sheet-pad) var(--space-xl); }
-.article-title { max-width: 22ch; font-size: var(--headline-size); }
-.article-summary { max-width: 57ch; margin-top: var(--space-s); font-size: var(--intro-size); text-wrap: pretty; }
-.article-cover { max-width: 70rem; }
-.article-cover figcaption { max-width: 65ch; margin-top: var(--space-s); color: var(--muted); font-size: 1rem; }
-.article-details { max-width: 72ch; margin-top: var(--space-xl); padding-block: var(--space-m); border-block: 1px solid var(--rule); }
-.article-details h2 { font-size: var(--title-size); }
-.skill-list { display: flex; flex-wrap: wrap; gap: .25rem 1.35rem; padding: 0; margin-top: var(--space-xs); list-style: none; }
-.article-prose { max-width: 68ch; padding-block: var(--space-xl) var(--sheet-pad); overflow-wrap: break-word; }
-.article-prose > * + *, .article-prose li > * + * { margin-top: var(--space-s); }
-.article-prose :is(h1, h2, h3, h4) { margin-block: var(--space-xl) var(--space-s); scroll-margin-top: var(--space-m); }
-.article-prose > :first-child { margin-top: 0; }
-.article-prose h1, .article-prose h2 { font-size: var(--title-size); }
-.article-prose h3, .article-prose h4 { font-size: clamp(1.5rem, 2.2vw, 2rem); }
-.article-prose :is(h1, h2, h3, h4) a { text-decoration: none; }
-.article-prose li + li { margin-top: .25em; }
-.article-prose :is(ul, ol) { padding-inline-start: var(--space-m); }
-.article-prose img { display: block; max-width: 100%; height: auto; margin-block: var(--space-m); }
-.article-prose pre { padding: var(--space-s); background: var(--surface); overflow-x: auto; }
-.article-prose blockquote { margin-inline: 0; padding-inline-start: var(--space-m); border-inline-start: 1px solid var(--rule); color: var(--muted); }
-
-@keyframes draw-rule { from { transform: scaleX(.025); } to { transform: scaleX(1); } }
-@keyframes mark-page { from { transform: translateY(-65%); } to { transform: translateY(0); } }
-@media (prefers-reduced-motion: no-preference) {
-  .cover-rule { animation: draw-rule var(--draw) var(--ease-out) 1; }
-  .inside:target .bookmark { animation: mark-page var(--mark) var(--ease-out) 1; }
-  .open-notebook { transition: transform var(--press) var(--ease-out); }
-  .open-notebook:active:not(:focus-visible) { transform: scale(.97); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover-rule, .inside:target .bookmark { animation: none; }
-}
-@media (hover: hover) and (pointer: fine) {
-  a:hover, summary:hover { text-decoration: underline; text-decoration-thickness: 2px; }
-  .open-notebook:hover { background: var(--cream); text-decoration: none; }
-  .figure-title a:hover, .index-title a:hover { text-decoration-color: currentColor; }
-}
-@media (max-width: 44rem) {
-  .cover-title { max-width: 12ch; font-size: clamp(3.15rem, 12.6vw, 5.2rem); }
-  .cover-footer { flex-direction: column; align-items: flex-start; padding-block: var(--space-m) var(--space-l); }
-  .cover-intro { max-width: 32ch; }
-  .selected-spread, .project-index > li { grid-template-columns: minmax(0, 1fr); }
-  .selected-spread { margin-top: var(--space-l); }
-  .bookmark { width: .875rem; height: 2rem; }
-  .sheet-title { max-width: 17ch; }
-  .article-header { padding-bottom: var(--space-l); }
-}
-@media (max-width: 22rem) {
-  .masthead, .masthead nav { column-gap: .625rem; }
-  .masthead nav { font-size: .875rem; }
+@layer base {
+  html { scroll-padding-top: var(--spacing-24); }
+  ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 }
