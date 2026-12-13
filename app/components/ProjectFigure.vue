@@ -12,7 +12,7 @@ defineProps<{ project: SelectedProject }>()
     </div>
     <figure>
       <div class="well grid aspect-5/4 place-items-center p-[8%]">
-        <ProjectImage :image="project.cover" class="h-auto w-full rounded-inner bg-card p-2 shadow-well" loading="lazy" decoding="async" />
+        <ProjectImage v-bind="project.cover" class="h-auto w-full rounded-inner bg-card p-2 shadow-well" loading="lazy" decoding="async" />
       </div>
       <figcaption class="mt-4">
         <h3 class="font-body text-[1.0625rem] font-medium leading-snug tracking-normal"><NuxtLink :to="project.path" class="text-ink no-underline hover:underline">{{ project.title }}</NuxtLink></h3>
