@@ -2,7 +2,6 @@ import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
-import { arrangeProjects } from '../app/utils/arrangeProjects'
 import { expectProjectImage } from './project-image'
 
 const { projects: entries, profile, skills } = readContent(fileURLToPath(new URL('../', import.meta.url))) as {
@@ -19,11 +18,13 @@ const summaryFigures = (page: Page) => workingWithMe(page).getByRole('list', { n
 const projectsFigure = (page: Page) => summaryFigures(page).getByRole('link', { name: `${entries.length} projects to explore`, exact: true })
 const strengthItems = (page: Page) => workingWithMe(page).getByRole('list', { name: 'Strengths', exact: true }).getByRole('listitem')
 const figureDate = new Date('2036-07-01T12:00:00Z')
-const browserYears = `${figureDate.getUTCFullYear() - profile.startYear}+ years`
+const browserYears = figureDate.getUTCFullYear() - profile.startYear
+const expectedFigures = (years: number) => [`${years}+ years`, String(entries.length), String(technologyCount)]
+const visibleFigures = (page: Page) => summaryFigures(page).getByRole('listitem').locator('[aria-hidden="true"]')
 const featuredProjects = (page: Page) => page.getByRole('region', { name: 'Featured projects', exact: true })
 const moreWork = (page: Page) => page.getByRole('region', { name: 'More of my work', exact: true })
 const contactCard = (page: Page) => page.getByRole('region', { name: 'Email is the quickest way to reach me.', exact: true })
-const exploreAll = (page: Page) => moreWork(page).getByRole('link', { name: `Explore all ${entries.length} projects`, exact: true })
+const exploreAll = (page: Page) => page.getByRole('main').getByRole('link', { name: `Explore all ${entries.length} projects`, exact: true })
 
 const featuredCard = (page: Page, title: string) => featuredProjects(page).getByRole('article')
   .filter({ has: page.getByRole('link', { name: title, exact: true }) })
@@ -35,7 +36,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     const intro = page.getByRole('region', { name: 'Introduction' })
     const action = intro.getByRole('link', { name: 'See the work', exact: true })
-    const target = selected.length ? featuredProjects(page) : moreWork(page)
+    const target = selected.length ? featuredProjects(page) : remaining.length ? moreWork(page) : page.locator('#inside')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(scroll).toBe(0)
     expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(width >= 960 ? height - 1 : 0)
@@ -87,6 +88,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
 test('More of my work lists only unselected projects and links to the complete collection', async ({ page }) => {
   await page.goto('/')
   const more = moreWork(page)
+  await expect(more).toHaveCount(remaining.length ? 1 : 0)
   await expect(more.getByRole('list')).toHaveCount(remaining.length ? 1 : 0)
   const rows = more.getByRole('listitem')
   await expect(rows).toHaveCount(remaining.length)
@@ -105,6 +107,7 @@ test('More of my work lists only unselected projects and links to the complete c
     }
     if (entry.scope) await expect(row).toContainText(`${entry.scope.value} ${entry.scope.unit || entry.scope.label}`)
   }
+  if (!remaining.length) await expect(page.getByRole('heading', { name: 'More of my work', exact: true })).toHaveCount(0)
   await expect(exploreAll(page)).toHaveAttribute('href', '/projects')
 })
 
@@ -265,8 +268,9 @@ test.describe('the contact card and footer', () => {
       await page.goto('/')
       const sections = [
         page.getByRole('region', { name: 'Introduction', exact: true }),
+        workingWithMe(page),
         ...(selected.length ? [featuredProjects(page)] : []),
-        moreWork(page),
+        remaining.length ? moreWork(page) : exploreAll(page),
         contactCard(page),
         page.getByRole('contentinfo'),
       ]
@@ -296,23 +300,6 @@ for (const width of [320, 360, 480, 768, 959, 960, 1280, 1920]) {
     expect(stray).toEqual([])
   })
 }
-
-test('the homepage divides projects into Selected projects and the remaining work', () => {
-  const one = { path: '/projects/one' }
-  const two = { path: '/projects/two' }
-  const three = { path: '/projects/three' }
-  const projects = [one, two, three]
-
-  expect(arrangeProjects(projects, [three.path, one.path])).toEqual({
-    selected: [three, one], remaining: [two], total: 3,
-  })
-  expect(arrangeProjects(projects, [])).toEqual({
-    selected: [], remaining: [one, two, three], total: 3,
-  })
-  expect(arrangeProjects(projects, [three.path, two.path, one.path])).toEqual({
-    selected: [three, two, one], remaining: [], total: 3,
-  })
-})
 
 test('each link in All projects opens its write-up, cover, technologies and supplied links', async ({ page }) => {
   await page.goto('/projects')
@@ -380,33 +367,33 @@ test('Summary figures count once on entry without moving or changing their acces
     return { width, height }
   }))
   await expect(figures).not.toBeInViewport()
-  await expect(items.first()).toContainText(browserYears)
+  const displayed = visibleFigures(page)
+  const finalValues = expectedFigures(browserYears)
+  const zeroValues = ['0+ years', '0', '0']
+  await expect(displayed).toHaveText(finalValues)
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
-  const finalValues = await items.allInnerTexts()
   const accessibleValues = await figures.ariaSnapshot()
-  expect(accessibleValues).toContain(`${browserYears} building for the web, since ${profile.startYear}`)
+  expect(accessibleValues).toContain(`${browserYears}+ years building for the web, since ${profile.startYear}`)
   const finalSizes = await sizes()
 
   await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
-  await expect(items.nth(0).getByText('0+ years', { exact: true })).toBeVisible()
-  for (const item of [items.nth(1), items.nth(2)]) {
-    await expect(item.getByText('0', { exact: true })).toBeVisible()
-  }
+  await expect(displayed).toHaveText(zeroValues)
   expect(await figures.ariaSnapshot()).toBe(accessibleValues)
   expect(await sizes()).toEqual(finalSizes)
 
   await page.clock.runFor(225)
-  await expect(items.nth(0).getByText('0+ years', { exact: true })).toHaveCount(0)
-  expect(await items.allInnerTexts()).not.toEqual(finalValues)
+  const countingValues = await displayed.allInnerTexts()
+  expect(countingValues).not.toEqual(zeroValues)
+  expect(countingValues).not.toEqual(finalValues)
   await page.clock.runFor(700)
-  await expect.poll(() => items.allInnerTexts()).toEqual(finalValues)
+  await expect(displayed).toHaveText(finalValues)
 
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(figures).not.toBeInViewport()
   await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
   await expect(figures).toBeInViewport()
   await page.clock.runFor(225)
-  expect(await items.allInnerTexts()).toEqual(finalValues)
+  await expect(displayed).toHaveText(finalValues)
 })
 
 test('Summary figures stay at their browser-corrected values with reduced motion', async ({ page }) => {
@@ -415,23 +402,26 @@ test('Summary figures stay at their browser-corrected values with reduced motion
   await page.clock.install({ time: figureDate })
   await page.goto('/')
   const figures = summaryFigures(page)
-  const items = figures.getByRole('listitem')
-  await expect(items.first()).toContainText(browserYears)
+  const displayed = visibleFigures(page)
+  const finalValues = expectedFigures(browserYears)
+  await expect(displayed).toHaveText(finalValues)
   await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
-  const finalValues = await items.allInnerTexts()
   await figures.evaluate(el => el.scrollIntoView({ block: 'center' }))
   await expect(figures).toBeInViewport()
   await page.clock.runFor(225)
-  expect(await items.allInnerTexts()).toEqual(finalValues)
+  await expect(displayed).toHaveText(finalValues)
   await page.clock.runFor(700)
-  expect(await items.allInnerTexts()).toEqual(finalValues)
+  await expect(displayed).toHaveText(finalValues)
 })
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
-  test('Summary figures serve the final accessible values and link to All projects', async ({ page }) => {
+  test('Summary figures serve the final visible and accessible values and link to All projects', async ({ page }) => {
     await page.goto('/')
     const years = new Date().getFullYear() - profile.startYear
+    const displayed = visibleFigures(page)
+    await expect(displayed).toHaveText(expectedFigures(years))
+    for (const figure of await displayed.all()) await expect(figure).toBeVisible()
     await expect(summaryFigures(page)).toMatchAriaSnapshot(`
       - list "Summary figures":
         - listitem: ${years}+ years building for the web, since ${profile.startYear}

@@ -1,6 +1,6 @@
 # Production setup — owner only
 
-A single Worker, `portfolio-nuxt`, serves the prerendered homepage, archive, projects, and media from **Static Assets**. Studio, its auth callbacks, and server-side Content queries run on the Worker. Git is authoritative; D1 is the query index that Nuxt Content restores from the build. Production Studio commits edits to `danishrashidin/portfolio-nuxt` on `main`.
+A single Worker, `portfolio-nuxt`, serves the prerendered homepage, All projects, write-ups, and media from **Static Assets**. Studio, its auth callbacks, and server-side Content queries run on the Worker. Git is authoritative; D1 is the query index that Nuxt Content restores from the build. Production Studio commits edits to `danishrashidin/portfolio-nuxt` on `main`.
 
 `wrangler.jsonc` is the Worker configuration source: name, D1 binding, asset routing and observability. During `pnpm build` Nitro adds the generated entry point and asset directory, writing `.output/server/wrangler.json` and `.wrangler/deploy/config.json`; don’t edit or commit them, and don’t pass `--config wrangler.jsonc` to Wrangler. Keep `.env*`, `.dev.vars*`, `.data/`, `.nuxt/`, `.output/` and `.wrangler/` (including the local database) out of Git.
 

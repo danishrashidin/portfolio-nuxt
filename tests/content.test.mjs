@@ -26,7 +26,7 @@ function fixture(t, { selectedPaths = [], skillItems = [{ slug: 'ink', name: 'In
   return { root, projects, project }
 }
 
-test('an empty selection leaves every project in the archive', t => {
+test('an empty selection is accepted without removing any published projects', t => {
   const { root } = fixture(t)
   const { profile, projects } = readContent(root)
   assert.deepEqual(profile.selectedPaths, [])

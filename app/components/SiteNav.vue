@@ -6,7 +6,7 @@ const writeUp = computed(() => route.name === 'projects-slug')
 const skip = computed(() => home.value
   ? { href: '#inside', label: 'Skip to the work' }
   : { href: '#main-content', label: writeUp.value ? 'Skip to the project' : 'Skip to the projects' })
-const item = 'inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-full px-2 no-underline hover:bg-light/10 motion-safe:transition-transform motion-safe:active:scale-[0.97] sm:px-4'
+const item = 'pill-feedback inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-center gap-2 rounded-full px-2 no-underline hover:bg-light/10 sm:px-4'
 </script>
 
 <template>
@@ -23,7 +23,7 @@ const item = 'inline-flex min-h-[2.75rem] min-w-[2.75rem] items-center justify-c
         <span aria-hidden="true" class="icon-[lucide--user] shrink-0"></span>
         <span class="hidden sm:inline">About</span>
       </NuxtLink>
-      <a :href="`mailto:${profile.email}`" class="inline-flex min-h-[2.75rem] items-center gap-1 rounded-full bg-accent px-2 font-semibold text-accent-ink no-underline hover:bg-accent-hi motion-safe:transition-transform motion-safe:active:scale-[0.97] sm:gap-2 sm:px-4">
+      <a :href="`mailto:${profile.email}`" class="pill-feedback inline-flex min-h-[2.75rem] items-center gap-1 rounded-full bg-accent px-2 font-semibold text-accent-ink no-underline hover:bg-accent-hi sm:gap-2 sm:px-4">
         <span aria-hidden="true" class="icon-[lucide--mail] shrink-0"></span>
         Email me
       </a>
