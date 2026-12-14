@@ -49,7 +49,7 @@ Three steps of slate form the dark ground. On slate, use near-white ink for head
 
 ## Typography
 
-Set headlines in **Wix Madefor Display** (500). The opening headline is 40 to 56 px on narrow screens and 64 px from 60rem; section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
+Set headlines in **Wix Madefor Display** (500). The opening headline is 32 to 56 px on narrow screens and 64 px from 60rem, with a short, balanced measure. Section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
 
 Use **Wix Madefor Text** (400, 500 and 600) for introductions, body text, controls and the index. Leads are 19 px, project names 17 px and list details 13 px. Write-ups use 17 px text with 1.7 leading at a measure of up to 65ch. Request tabular numerals for Summary figures and Scope figures; don’t use monospaced labels or tracked capitals.
 
@@ -57,7 +57,7 @@ Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadef
 
 ## Layout
 
-Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Working with me follows, then Featured projects, More of my work, the contact card and the footer.
+Give the introduction the first row to itself at every width. A small circular portrait sits beside Danish’s name, followed by the headline, intro and actions with gaps of 24, 24 and 40 px. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height, with compact action pills that fit side by side at 320 px. Leave 64 px between the end of the Introduction and Working with me, then follow with Featured projects, More of my work, the contact card and the footer.
 
 The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. All projects and the write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
@@ -85,7 +85,7 @@ Give outer cards 18 px corners, including the bone wells behind the Featured pro
 ## Motion
 
 - **Page transitions.** Pages cross-fade in about 220 ms. When a reader opens a write-up, the project’s cover and title travel from the Featured project card or list row into the article; going back reverses the move. Only the card or row carries that project across, not other links to it. Navigation, focus and route announcements work as usual. Browsers without view transitions navigate without animation.
-- **Introduction.** The portrait and name, headline, intro and actions fade in and rise 12 px, starting 60 ms apart and finishing within 450 ms. The entrance starts on load without waiting for JavaScript.
+- **Introduction.** The portrait scales in gently and the name rises into place. The headline arrives word by word, fading in, rising and sharpening from a slight blur; the intro and actions rise and fade in next. Each entrance eases out over about 600 ms and the sequence finishes in about 1.1 s. It starts on load without waiting for JavaScript and stays still under reduced motion.
 - **Scroll reveals.** Strengths, Summary figures, Featured project cards and More of my work rows fade in and rise as they enter the screen, finishing 30% of the way through their entry. Focused content stays visible. Browsers without scroll-driven animation show everything without a reveal.
 - **Hover and press.** Action arrows move 2 px, Project covers scale to 1.015 inside their frames, and pressed pills shrink to 0.97. Hovering a Projects list row adds a soft light tint with the inner radius, scales its cover and underlines its title without changing the text colour. Pressing a row does not shrink it. Feedback takes 150–180 ms and leaves neighbouring elements in place.
 

@@ -12,6 +12,7 @@ if (projectError.value) throw projectError.value
 
 const contents = computed(() => profile.value && projects.value && arrangeProjects(projects.value, profile.value.selectedPaths))
 const hasMoreWork = computed(() => !!contents.value?.remaining.length)
+const headlineWords = computed(() => profile.value?.headline.trim().split(/\s+/) ?? [])
 useSeoMeta({
   title: () => `${profile.value?.name} — ${profile.value?.role}`,
   description: () => profile.value?.intro,
@@ -24,25 +25,31 @@ useSeoMeta({
       <div class="relative">
         <ScreenshotWall />
         <section aria-label="Introduction" class="relative mx-auto max-w-[90rem] px-6 pb-10 pt-24 lg:grid lg:min-h-svh lg:content-center lg:px-[3rem] lg:pb-24 lg:pt-[7.5rem]">
-          <div class="mb-4 flex items-center gap-3 motion-safe:animate-rise-in lg:mb-6 lg:gap-4">
-            <img v-if="profile.portrait" :src="profile.portrait.src" :alt="profile.portrait.alt" :width="profile.portrait.width" :height="profile.portrait.height" class="size-[3rem] shrink-0 rounded-full object-cover ring-1 ring-light/15 lg:size-16">
-            <p class="font-medium text-ink">{{ profile.name }}</p>
+          <div class="mb-6 flex items-center gap-3 lg:gap-4">
+            <img v-if="profile.portrait" :src="profile.portrait.src" :alt="profile.portrait.alt" :width="profile.portrait.width" :height="profile.portrait.height" class="size-[3rem] shrink-0 rounded-full object-cover ring-1 ring-light/15 motion-safe:animate-portrait-in lg:size-16">
+            <p class="font-medium text-ink motion-safe:animate-rise-in motion-safe:[animation-delay:30ms]">{{ profile.name }}</p>
           </div>
-          <h1 class="min-w-0 max-w-[11ch] wrap-break-word text-balance font-display text-[clamp(2.5rem,9vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink motion-safe:animate-rise-in motion-safe:[animation-delay:60ms] lg:text-[4rem]">{{ profile.headline }}</h1>
-          <p class="mt-6 max-w-[31ch] text-[1.1875rem] motion-safe:animate-rise-in motion-safe:[animation-delay:120ms]">{{ profile.intro }}</p>
-          <div class="mt-6 flex flex-wrap gap-3 motion-safe:animate-rise-in motion-safe:[animation-delay:180ms] motion-safe:focus-within:animate-none sm:mt-10">
-            <a :href="`mailto:${profile.email}`" class="pill gap-2 max-sm:px-4">
+          <h1 :aria-label="profile.headline" class="min-w-0 max-w-[14ch] wrap-break-word text-balance font-display text-[clamp(2rem,10vw,3.5rem)] font-medium leading-[1.06] tracking-[-0.022em] text-ink lg:text-[4rem]">
+            <template v-for="(word, index) in headlineWords" :key="index">{{ index ? ' ' : '' }}<span
+              aria-hidden="true"
+              class="inline-block max-w-full motion-safe:animate-word-in motion-safe:[animation-delay:calc(75ms_+_350ms_*_var(--word-progress))]"
+              :style="{ '--word-progress': index / headlineWords.length }"
+            >{{ word }}</span></template>
+          </h1>
+          <p class="mt-6 max-w-[31ch] text-[1.1875rem] motion-safe:animate-rise-in motion-safe:[animation-delay:435ms]">{{ profile.intro }}</p>
+          <div class="mt-10 flex flex-wrap gap-3 motion-safe:animate-rise-in motion-safe:[animation-delay:500ms] motion-safe:focus-within:animate-none">
+            <a :href="`mailto:${profile.email}`" class="pill gap-1 max-sm:px-4 sm:gap-2">
               <span aria-hidden="true" class="icon-[lucide--mail] shrink-0"></span>
               Email me
             </a>
-            <a href="#inside" class="pill-feedback group inline-flex min-h-[3rem] items-center gap-2 rounded-full bg-light/5 px-4 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 sm:px-6">
+            <a href="#inside" class="pill-feedback group inline-flex min-h-[3rem] items-center gap-1 rounded-full bg-light/5 px-4 text-[0.9375rem] font-semibold leading-none text-ink no-underline inset-ring-1 inset-ring-light/15 hover:bg-light/10 sm:gap-2 sm:px-6">
               See the work
               <span aria-hidden="true" class="arrow-feedback icon-[lucide--arrow-down] shrink-0 [--arrow-offset:0_2px]"></span>
             </a>
           </div>
         </section>
       </div>
-      <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-10 lg:space-y-36 lg:px-[3rem] lg:pt-16">
+      <div class="mx-auto max-w-[90rem] space-y-24 px-6 pt-16 lg:space-y-36 lg:px-[3rem]">
         <WorkingWithMe v-if="projects" :start-year="profile.startYear" :strengths="profile.strengths" :projects="projects" />
         <FeaturedProjects v-if="contents.selected.length" id="inside" tabindex="-1" :projects="contents.selected" />
         <component
