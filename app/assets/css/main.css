@@ -190,9 +190,61 @@
   from {
     grid-template-columns: 0fr;
     margin-inline-end: 0;
+    padding-inline-start: 0;
     opacity: 0;
     translate: calc(-1 * var(--spacing-2)) 0;
     visibility: hidden;
+  }
+}
+
+/* On phones the homepage pill hugs Email me and Menu, then grows leftward to full width as the name arrives. */
+@utility nav-pill-reveal {
+  @variant motion-safe {
+    @variant max-sm {
+      @supports (timeline-scope: --intro-name) and (animation-timeline: --intro-name) and (animation-range: exit) {
+        animation: nav-pill-reveal 1ms linear both;
+        animation-timeline: --intro-name;
+        animation-range: exit;
+      }
+    }
+  }
+}
+
+@keyframes nav-pill-reveal {
+  from { min-width: 0; }
+}
+
+/* Below the pill; where anchoring is supported, the phone menu matches the pill's width at every point of its growth. */
+@utility nav-menu-anchor {
+  inset-inline: var(--spacing-3);
+  top: 5rem;
+  @supports (position-anchor: --site-nav) {
+    position-anchor: --site-nav;
+    top: calc(anchor(bottom) + var(--spacing-2));
+    left: anchor(left);
+    right: anchor(right);
+  }
+}
+
+/* The phone menu settles down from the pill and leaves faster than it arrives; reduced motion keeps only the fade. */
+@utility nav-menu-motion {
+  transform-origin: top right;
+  transition-property: opacity, display, overlay;
+  transition-duration: 140ms;
+  transition-timing-function: ease-in;
+  transition-behavior: allow-discrete;
+  &:not(:popover-open) { opacity: 0; }
+  &:popover-open {
+    transition-duration: 240ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    @starting-style { opacity: 0; }
+  }
+  @variant motion-safe {
+    transition-property: opacity, translate, scale, display, overlay;
+    &:not(:popover-open) { translate: 0 calc(-1 * var(--spacing-2)); scale: 0.96; }
+    &:popover-open {
+      @starting-style { translate: 0 calc(-1 * var(--spacing-2)); scale: 0.96; }
+    }
   }
 }
 
@@ -301,6 +353,11 @@
   html {
     scroll-padding-top: var(--spacing-24);
     timeline-scope: --intro-name;
+  }
+  /* The open phone menu holds the page still; the gutter stays so nothing shifts. */
+  html:has(#site-nav-menu:popover-open) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
   ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
