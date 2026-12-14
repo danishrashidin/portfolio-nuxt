@@ -47,7 +47,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(width >= 960 ? height - 1 : 0)
     const introBox = (await intro.boundingBox())!
     const workingBox = (await workingWithMe(page).boundingBox())!
-    expect(workingBox.y).toBeGreaterThanOrEqual(introBox.y + introBox.height)
+    expect(workingBox.y - (introBox.y + introBox.height)).toBeCloseTo(64)
     expect((await target.boundingBox())!.y).toBeGreaterThanOrEqual(workingBox.y + workingBox.height)
     if (width >= 960) {
       for (const entry of entries) {
@@ -59,6 +59,8 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     const nav = (await page.getByRole('navigation', { name: 'Site navigation' }).boundingBox())!
     const headline = intro.getByRole('heading', { level: 1 })
     await expect(headline).toHaveText(profile.headline)
+    await expect(headline).toHaveAccessibleName(profile.headline)
+    const headlineBox = (await headline.boundingBox())!
     const name = intro.getByText(profile.name, { exact: true })
     await expect(name).toBeInViewport()
     if (profile.portrait) {
@@ -69,16 +71,21 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
       const nameBox = (await name.boundingBox())!
       expect(portraitBox.x + portraitBox.width).toBeLessThanOrEqual(nameBox.x)
       expect(nameBox.y).toBeGreaterThanOrEqual(portraitBox.y)
-      expect((await headline.boundingBox())!.y).toBeGreaterThanOrEqual(portraitBox.y + portraitBox.height)
+      expect(headlineBox.y - (portraitBox.y + portraitBox.height)).toBeCloseTo(24)
     }
-    for (const visible of [headline, intro.getByText(profile.intro, { exact: true }), action]) {
-      const box = (await visible.boundingBox())!
+    const copyBox = (await intro.getByText(profile.intro, { exact: true }).boundingBox())!
+    const actionBox = (await action.boundingBox())!
+    expect(copyBox.y - (headlineBox.y + headlineBox.height)).toBeCloseTo(24)
+    expect(actionBox.y - (copyBox.y + copyBox.height)).toBeCloseTo(40)
+    for (const box of [headlineBox, copyBox, actionBox]) {
       expect(box.y).toBeGreaterThanOrEqual(nav.y + nav.height)
       expect(box.y + box.height).toBeLessThanOrEqual(height)
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
     }
-    await expect(intro.getByRole('link', { name: 'Email me', exact: true })).toHaveAttribute('href', `mailto:${profile.email}`)
+    const email = intro.getByRole('link', { name: 'Email me', exact: true })
+    await expect(email).toHaveAttribute('href', `mailto:${profile.email}`)
+    expect((await email.boundingBox())!.y).toBeCloseTo(actionBox.y)
     await action.focus()
     await page.keyboard.press('Enter')
     await expect(page).toHaveURL(/\/#inside$/)
@@ -89,6 +96,14 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await expect(target).toBeFocused()
   })
 }
+
+test('the Introduction stays still under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const intro = page.getByRole('region', { name: 'Introduction' })
+  await expect(intro.getByRole('heading', { level: 1, name: profile.headline, exact: true })).toBeVisible()
+  expect(await intro.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0)
+})
 
 test('More of my work lists only unselected projects and links to the complete collection', async ({ page }) => {
   await page.goto('/')
@@ -545,6 +560,30 @@ test('Summary figures stay at their browser-corrected values with reduced motion
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false })
+
+  test('the Introduction brings each headline word into focus without JavaScript', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    const intro = page.getByRole('region', { name: 'Introduction' })
+    const entrance = await intro.evaluate(el => el.getAnimations({ subtree: true }).flatMap(({ effect }) => {
+      if (!(effect instanceof KeyframeEffect)) return []
+      const { delay, endTime } = effect.getComputedTiming()
+      const [from] = effect.getKeyframes()
+      return [{ delay, endTime, from, text: effect.target?.textContent?.trim() }]
+    }))
+    const words = entrance.filter(({ from }) => typeof from?.filter === 'string' && from.filter.startsWith('blur('))
+      .sort((a, b) => a.delay - b.delay)
+    expect(words.map(({ text }) => text)).toEqual(profile.headline.trim().split(/\s+/))
+    for (const [index, word] of words.entries()) {
+      expect(word.from).toMatchObject({ opacity: '0' })
+      expect(word.from?.translate).toBeTruthy()
+      if (index) expect(word.delay).toBeGreaterThan(words[index - 1]!.delay)
+    }
+    const finish = Math.max(...entrance.map(({ endTime }) => endTime))
+    expect(finish).toBeGreaterThanOrEqual(1000)
+    expect(finish).toBeLessThanOrEqual(1150)
+  })
+
   test('Summary figures serve the final visible and accessible values and link to All projects', async ({ page }) => {
     await page.goto('/')
     const years = new Date().getFullYear() - profile.startYear
