@@ -49,7 +49,7 @@ Three steps of slate form the dark ground. On slate, use near-white ink for head
 
 ## Typography
 
-Set headlines in **Wix Madefor Display** (500). The opening headline is 40 to 56 px on narrow screens and 64 px from 60rem; section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
+Set headlines in **Wix Madefor Display** (500). The opening headline is 32 to 56 px on narrow screens and 64 px from 60rem, with a short, balanced measure. Section headings step from 34 to 44 px. Keep both in sentence case with tight leading.
 
 Use **Wix Madefor Text** (400, 500 and 600) for introductions, body text, controls and the index. Leads are 19 px, project names 17 px and list details 13 px. Write-ups use 17 px text with 1.7 leading at a measure of up to 65ch. Request tabular numerals for Summary figures and Scope figures; don’t use monospaced labels or tracked capitals.
 
@@ -57,17 +57,17 @@ Copyright 2021 [The Wix Madefor Project Authors](https://github.com/wix/wixmadef
 
 ## Layout
 
-Give the introduction the first row to itself at every width, with a small circular portrait beside Danish’s name, above the headline and intro. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height. Working with me follows, then Featured projects, More of my work, the contact card and the footer.
+Give the introduction the first row to itself at every width. A small circular portrait sits beside Danish’s name, followed by the headline, intro and actions with gaps of 24, 24 and 40 px. From 60rem the row fills at least one small viewport height; on narrow screens it takes its content height, with compact action pills that fit side by side at 320 px. Leave 64 px between the end of the Introduction and Working with me, then follow with Featured projects, More of my work, the contact card and the footer.
 
 The homepage content spans at most 84rem inside a 90rem frame, with 24 px side padding on narrow screens and 48 px on wide screens. All projects and the write-ups use an 84rem frame. Use the Hallmark spacing steps (2, 4, 8, 12, 16, 24, 40, 64, 96 and 144 px): small gaps group a caption with its image, while 96 or 144 px separates major sections.
 
 ## Elevation & Depth
 
-Use smoked glass for the fixed navigation, project list, tour pane and write-up figures and facts. A lit top edge and soft dark shadow distinguish the surface from the ground. Apply 22 px backdrop blur only where supported; use solid smoke when blur is unavailable or the reader requests reduced transparency. For the supporting screenshot and contact card, use bone as a flat, unframed backdrop. Only the near-white image mount or contact card casts a shadow.
+Use smoked glass for the fixed navigation, project list, tour pane and write-up figures and facts. A lit top edge and soft dark shadow distinguish the surface from the ground. Apply 22 px backdrop blur only where supported; use solid smoke when blur is unavailable or the reader requests reduced transparency. Behind Featured project covers, use bone as a flat, unframed backdrop; only the near-white image mount casts a shadow. The near-white contact card sits directly on slate with a soft dark shadow.
 
 ## Shapes
 
-Give outer cards 18 px corners, including the bone wells behind the Featured project covers and the contact card. Give inner frames 10 px corners. Keep screenshots proportional and controls pill-shaped. The circular portrait and project initials identify people and entries; the small technology chips are labels, not buttons.
+Give the contact card and the bone wells behind the Featured project covers 18 px corners. Give inner frames 10 px corners. Keep screenshots proportional and controls pill-shaped. The circular portrait and project initials identify people and entries; the small technology chips are labels, not buttons.
 
 ## Components
 
@@ -79,13 +79,13 @@ Give outer cards 18 px corners, including the bone wells behind the Featured pro
 - **Projects list.** Each row leads with a small cover thumbnail marked with the project’s initial, followed by a linked title and a short tagline (or description). The title link opens the write-up from anywhere in the row, and its keyboard focus ring outlines the whole row. Show “Live site” when a live destination exists, otherwise “Open source” when a source link exists. Omit status when neither is supplied. Show the Scope figure and short unit where available; its note opens separately and links to the cited write-up heading. All projects uses this list at full width beneath the published count.
 - **Featured projects.** Give every Selected project the same card in Profile order. Use three equal columns from 60rem regardless of selection size, and stack the cards below. Put the cover on a bone well, followed by the linked title, tagline or description, and “Read the write-up”. Click anywhere on the card to open the write-up without adding a tab stop. The Scope note, when supplied, opens in place and links to the cited write-up heading. Hovering the card scales the cover and moves the action arrow; reduced motion keeps both still. The section description names the selection size; omit the section when nothing is selected.
 - **More of my work.** Reuse the Projects list rows for projects that aren’t selected, in All projects order. Follow them with “Explore all N projects”, naming the total published count. When every project is selected, show only the link.
-- **Contact.** The contact panel holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Close with the name, city and “Screens from my own projects”.
+- **Contact.** The near-white card holds the Profile’s portrait if supplied, name, role, city, a prominent email address and the GitHub and LinkedIn links. Its links use a dark keyboard focus ring. From 60rem, put the heading on the left and the card on the right, vertically centred against the heading and no wider than 32.5rem. Below 60rem, stack the heading above the card and give the card the full content width with 24 px of inner padding. Close with the name, city and “Screens from my own projects”.
 - **Write-up.** Pair the title and summary with only the supplied destinations. Put the cover and caption in glass. Between the cover and article text, show the app tour when the project has parts and a ruled list when it has contributions. In the tour, native buttons mark the chosen app and reveal its one-line description; the screenshot changes in a stable glass frame. Without script, every app’s name and description appears beside the first screenshot, with no app-switch controls. The facts panel holds the Scope figure disclosure when available and the technologies in their assigned order. Keep the complete Markdown text, links, lists and inline images. A cited heading takes a periwinkle bar as well as the signal color.
 
 ## Motion
 
 - **Page transitions.** Pages cross-fade in about 220 ms. When a reader opens a write-up, the project’s cover and title travel from the Featured project card or list row into the article; going back reverses the move. Only the card or row carries that project across, not other links to it. Navigation, focus and route announcements work as usual. Browsers without view transitions navigate without animation.
-- **Introduction.** The portrait and name, headline, intro and actions fade in and rise 12 px, starting 60 ms apart and finishing within 450 ms. The entrance starts on load without waiting for JavaScript.
+- **Introduction.** The portrait scales in gently and the name rises into place. The headline arrives word by word, fading in, rising and sharpening from a slight blur; the intro and actions rise and fade in next. Each entrance eases out over about 600 ms and the sequence finishes in about 1.1 s. It starts on load without waiting for JavaScript and stays still under reduced motion.
 - **Scroll reveals.** Strengths, Summary figures, Featured project cards and More of my work rows fade in and rise as they enter the screen, finishing 30% of the way through their entry. Focused content stays visible. Browsers without scroll-driven animation show everything without a reveal.
 - **Hover and press.** Action arrows move 2 px, Project covers scale to 1.015 inside their frames, and pressed pills shrink to 0.97. Hovering a Projects list row adds a soft light tint with the inner radius, scales its cover and underlines its title without changing the text colour. Pressing a row does not shrink it. Feedback takes 150–180 ms and leaves neighbouring elements in place.
 
