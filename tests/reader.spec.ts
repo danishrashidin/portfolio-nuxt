@@ -111,6 +111,34 @@ test('More of my work lists only unselected projects and links to the complete c
   await expect(exploreAll(page)).toHaveAttribute('href', '/projects')
 })
 
+for (const [name, path, entry] of [['More of my work', '/', remaining[0]], ['All projects', '/projects', entries[0]]] as const) {
+  test(`clicking a row's tagline in ${name} opens its write-up`, async ({ page }) => {
+    if (!entry) return test.skip(true, `${name} has no projects.`)
+    await page.goto(path)
+    const list = path === '/' ? moreWork(page) : page.getByRole('main')
+    const row = list.getByRole('listitem').filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
+    const tagline = row.getByText(entry.tagline || entry.description, { exact: true })
+    await tagline.scrollIntoViewIfNeeded()
+    // Click at the tagline's coordinates; the stretched title link should receive the click.
+    await tagline.click({ force: true })
+    await expect(page).toHaveURL(entry.path)
+  })
+}
+
+test('a Projects list Scope note opens in place and links to its cited heading', async ({ page }) => {
+  const entry = entries.find(project => project.scope)
+  if (!entry?.scope) return test.skip(true, 'No project has a Scope figure.')
+  await page.goto('/projects')
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
+  await row.locator('summary').click()
+  const citation = row.getByRole('link', { name: `Read the ${entry.title} notes`, exact: true })
+  await expect(citation).toBeVisible()
+  await expect(page).toHaveURL('/projects')
+  await citation.click()
+  await expect(page).toHaveURL(entry.path + entry.scope.sourceAnchor)
+  await expect(page.locator(':target')).toBeVisible()
+})
+
 for (const javaScriptEnabled of [false, true]) {
   test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
     test.use({ javaScriptEnabled })
