@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
@@ -14,39 +14,56 @@ const routes = [
   { name: 'write-up', path: entries[0]!.path, skip: 'Skip to the project', target: '#main-content' },
 ]
 
-for (const route of routes) {
-  const links = [
-    ...(route.path === '/' ? [] : [[profile.name, '/']] as const),
-    ['Projects', '/projects'],
-    ['About', route.path === '/' ? '#profile' : '/#profile'],
-    ['Email me', `mailto:${profile.email}`],
-  ] as const
+async function scrollByAndRender(page: Page, y: number) {
+  await page.evaluate(async delta => {
+    window.scrollBy(0, delta)
+    const { promise, resolve } = Promise.withResolvers<number>()
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+    await promise
+  }, y)
+}
 
-  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
-    test(`${route.name}: the navigation is one centred pill that fits at ${width} × ${height}`, async ({ page }) => {
+for (const route of routes) {
+  const home = route.path === '/'
+  const destinations = [
+    ['Projects', '/projects'],
+    ['About', home ? '#profile' : '/#profile'],
+  ] as const
+  const email = ['Email me', `mailto:${profile.email}`] as const
+
+  for (const [width, height] of [[320, 568], [390, 844], [640, 800], [1280, 800]] as const) {
+    test(`${route.name}: the navigation is one pill that fits at ${width} × ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await page.goto(route.path)
       await page.evaluate(() => document.fonts.ready.then(() => undefined))
       const nav = page.getByRole('navigation', { name: 'Site navigation' })
       await expect(nav).toHaveCount(1)
-      await expect(nav.getByRole('link')).toHaveText(
-        links.map(([name]) => width < 640 && (name === 'Projects' || name === 'About') ? '' : name),
-        { useInnerText: true },
-      )
+      const phone = width < 640
+      const links = [
+        ...(home ? [] : [[profile.name, '/']] as const),
+        ...(phone ? [] : destinations),
+        email,
+      ]
+      await expect(nav.getByRole('link')).toHaveText(links.map(([name]) => name), { useInnerText: true })
       for (const [name, href] of links) {
         await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute('href', href)
       }
-      const projects = nav.getByRole('link', { name: 'Projects', exact: true })
-      if (route.path === '/projects') await expect(projects).toHaveAttribute('aria-current', 'page')
-      else await expect(projects).not.toHaveAttribute('aria-current', 'page')
+      const menu = nav.getByRole('button', { name: 'Menu', exact: true })
+      if (phone) await expect(menu).toBeVisible()
+      else await expect(menu).toHaveCount(0)
 
       const box = (await nav.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
       expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1)
+      if (phone) {
+        expect(box.x).toBe(12)
+        expect(box.width).toBe(width - 24)
+        if (!home) expect((await nav.getByRole('link', { name: profile.name }).boundingBox())!.x).toBeGreaterThanOrEqual(box.x + 16)
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 
-      const rows = await nav.getByRole('link').evaluateAll(items => items.map(item => {
+      const rows = await nav.getByRole('link').or(menu).evaluateAll(items => items.map(item => {
         const rect = item.getBoundingClientRect()
         return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
       }))
@@ -56,6 +73,18 @@ for (const route of routes) {
         expect(item.left).toBeGreaterThanOrEqual(index ? rows[index - 1]!.right : box.x)
         expect(item.right).toBeLessThanOrEqual(box.x + box.width)
       }
+
+      if (phone) {
+        await menu.click()
+        for (const [name, href] of destinations) {
+          const link = nav.getByRole('link', { name, exact: true })
+          await expect(link).toHaveText(name, { useInnerText: true })
+          await expect(link).toHaveAttribute('href', href)
+        }
+      }
+      const projects = nav.getByRole('link', { name: 'Projects', exact: true })
+      if (route.path === '/projects') await expect(projects).toHaveAttribute('aria-current', 'page')
+      else await expect(projects).not.toHaveAttribute('aria-current', 'page')
     })
   }
 
@@ -84,6 +113,187 @@ for (const route of routes) {
     await expect(page.locator(route.target)).toBeFocused()
   })
 }
+
+for (const width of [320, 1280]) {
+  test(`the home name link follows the Introduction and returns to the top at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto('/')
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    const nav = page.getByRole('navigation', { name: 'Site navigation' })
+    const introduction = page.getByRole('region', { name: 'Introduction' })
+    const introducedName = introduction.getByText(profile.name, { exact: true })
+    const name = nav.getByRole('link', { name: profile.name, exact: true })
+    const hiddenName = nav.getByRole('link', { name: profile.name, exact: true, includeHidden: true })
+    await expect(introducedName).toBeInViewport()
+    await expect(hiddenName).toHaveCount(1)
+    await expect(hiddenName).toBeHidden()
+    await expect(name).toHaveCount(0)
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(nav.getByRole('link', { name: width < 640 ? 'Email me' : 'Projects', exact: true })).toBeFocused()
+
+    const before = (await nav.boundingBox())!
+    const email = nav.getByRole('link', { name: 'Email me', exact: true })
+    const emailX = (await email.boundingBox())!.x
+    if (width >= 640) {
+      await introducedName.evaluate(async name => {
+        await Promise.all(name.getAnimations().map(animation => animation.finished))
+      })
+      const text = (await introducedName.boundingBox())!
+      await scrollByAndRender(page, text.y + text.height - 8)
+      await expect(introducedName).toBeInViewport()
+      await expect(name).toHaveCount(0)
+    }
+    await page.evaluate(() => window.scrollBy(0, window.innerHeight))
+    await expect(introducedName).not.toBeInViewport()
+    await expect(name).toBeVisible()
+    if (width < 640) {
+      expect((await nav.boundingBox())!.width).toBe(before.width)
+      expect(Math.abs((await email.boundingBox())!.x - emailX)).toBeLessThanOrEqual(1)
+      expect((await name.boundingBox())!.x).toBeGreaterThanOrEqual(before.x + 16)
+      const nameTextRight = await name.evaluate(link => {
+        const range = document.createRange()
+        range.selectNodeContents(link)
+        return range.getBoundingClientRect().right
+      })
+      expect(nameTextRight).toBeLessThanOrEqual(emailX)
+    } else {
+      expect((await nav.boundingBox())!.width).toBeGreaterThan(before.width)
+    }
+
+    await name.click()
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
+    await expect(introducedName).toBeInViewport()
+    await expect(name).toHaveCount(0)
+  })
+}
+
+test('the phone name is readable if reached by Tab as it starts to appear', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  const portrait = page.getByRole('region', { name: 'Introduction' }).getByRole('img')
+  await portrait.evaluate(async image => {
+    await document.fonts.ready
+    await Promise.all(image.getAnimations().map(animation => animation.finished))
+  })
+  const bar = (await nav.boundingBox())!
+  const image = (await portrait.boundingBox())!
+  await scrollByAndRender(page, image.y - (bar.y + bar.height) + 4)
+
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const name = nav.getByRole('link', { name: profile.name, exact: true }).and(page.locator(':focus'))
+  if (await name.count()) {
+    const { linkWidth, textWidth, opacity } = await name.evaluate(link => {
+      const range = document.createRange()
+      range.selectNodeContents(link)
+      let opacity = 1
+      for (let element: Element | null = link; element; element = element.parentElement) {
+        opacity *= Number(getComputedStyle(element).opacity)
+      }
+      return { linkWidth: link.getBoundingClientRect().width, textWidth: range.getBoundingClientRect().width, opacity }
+    })
+    expect(linkWidth).toBeGreaterThanOrEqual(textWidth - 1)
+    expect(opacity).toBeGreaterThanOrEqual(0.8)
+  } else {
+    await expect(nav.getByRole('link', { name: 'Email me', exact: true })).toBeFocused()
+  }
+})
+
+test('the home name is visible without scrolling under reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  const name = nav.getByRole('link', { name: profile.name, exact: true })
+  await expect(name).toBeVisible()
+  const before = await nav.boundingBox()
+  await page.evaluate(() => window.scrollBy(0, window.innerHeight))
+  await expect(name).toBeVisible()
+  expect(await nav.boundingBox()).toEqual(before)
+})
+
+test('the phone Menu exposes expansion and closes with Escape, outside clicks or About', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  const menu = nav.getByRole('button', { name: 'Menu', exact: true })
+  const projects = nav.getByRole('link', { name: 'Projects', exact: true })
+  const about = nav.getByRole('link', { name: 'About', exact: true })
+  const cdp = await page.context().newCDPSession(page)
+  const expanded = async () => {
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree')
+    return nodes.find(node => node.role?.value === 'button' && node.name?.value === 'Menu')
+      ?.properties?.find(property => property.name === 'expanded')?.value.value
+  }
+
+  await expect.poll(expanded).toBe(false)
+  await menu.focus()
+  await page.keyboard.press('Enter')
+  await expect.poll(expanded).toBe(true)
+  const panel = page.locator(`[id="${await menu.getAttribute('aria-controls')}"]`)
+  await expect(panel).toBeVisible()
+  const barBox = (await nav.boundingBox())!
+  const panelBox = (await panel.boundingBox())!
+  expect(panelBox.x).toBe(barBox.x)
+  expect(panelBox.width).toBe(barBox.width)
+  expect(panelBox.y).toBeGreaterThan(barBox.y + barBox.height)
+  await page.keyboard.press('Tab')
+  await expect(projects).toBeFocused()
+  await expect(projects).toHaveCSS('outline-style', 'solid')
+  await expect(projects).toHaveCSS('outline-width', '2px')
+  await page.keyboard.press('Escape')
+  await expect(projects).toHaveCount(0)
+  await expect.poll(expanded).toBe(false)
+  await expect(menu).toBeFocused()
+
+  await menu.click()
+  await page.getByRole('heading', { level: 1 }).click()
+  await expect(about).toHaveCount(0)
+
+  await menu.click()
+  await about.click()
+  await expect(page).toHaveURL(/\/#profile$/)
+  await expect(about).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Email is the quickest way to reach me.' })).toBeInViewport()
+})
+
+test('the phone Menu closes after Projects and on browser history navigation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  const menu = nav.getByRole('button', { name: 'Menu', exact: true })
+  const projects = nav.getByRole('link', { name: 'Projects', exact: true })
+
+  await menu.click()
+  await projects.click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(projects).toHaveCount(0)
+
+  await menu.click()
+  await expect(projects).toHaveAttribute('aria-current', 'page')
+  await page.goBack()
+  await expect(page).toHaveURL(/\/$/)
+  await expect(projects).toHaveCount(0)
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 568 } })
+
+  test('the phone Menu opens and leads to All projects', async ({ page }) => {
+    await page.goto('/')
+    const nav = page.getByRole('navigation', { name: 'Site navigation' })
+    const menu = nav.getByRole('button', { name: 'Menu', exact: true })
+    const projects = nav.getByRole('link', { name: 'Projects', exact: true })
+    await menu.click()
+    await expect(projects).toBeVisible()
+    await expect(nav.getByRole('link', { name: 'About', exact: true })).toBeVisible()
+    await projects.click()
+    await expect(page).toHaveURL(/\/projects$/)
+    await expect(projects).toHaveCount(0)
+  })
+})
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
   test(`opening a write-up, All projects and About keeps navigation accessible (${reducedMotion})`, async ({ page }) => {

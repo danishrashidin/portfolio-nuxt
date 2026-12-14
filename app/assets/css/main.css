@@ -8,10 +8,12 @@
 /* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor All projects need filler sections. */
 /* Hallmark · waive 78 · the small heading labels a list of facts · Technologies identifies the chips beside the article, not another chapter in the project. */
 /* Hallmark · waive 79 · the screenshot wall and project cover are visual content · The introduction shares a screen with real captures; All projects ends when its published projects run out. */
-/* Hallmark · reworded "the interface is only half the story." to "Interfaces, and the systems behind them." · The Profile now introduces the work directly. */
+/* Hallmark · reworded "Interfaces, and the systems behind them." to "Building interfaces and the systems behind them." · The Profile now says what Danish builds. */
 /* Hallmark · reworded "behind the used-car marketplace" to "Carmine, across three apps" · Selected work now opens with the app tour. */
 /* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
+/* Hallmark · dropped the Contact card’s bone panel · The near-white card sits directly on slate; Featured project covers keep their wells. */
 /* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
+/* Hallmark · the homepage hands its name link from the introduction to the glass pill; phones put Projects and About in a labelled Menu. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @plugin "@iconify/tailwind4";
@@ -56,6 +58,7 @@
   --shadow-*: initial;
   --shadow-glass: inset 0 1px 0 oklch(100% 0 0 / 0.10), inset 0 0 0 1px oklch(100% 0 0 / 0.06), 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
   --shadow-well: 0 1px 0 oklch(87.5% 0.009 75), 0 24px 48px -28px oklch(30% 0.03 268 / 0.35);
+  --shadow-contact: 0 24px 48px -24px oklch(8% 0.02 268 / 0.8);
 
   /* The Hallmark steps (2, 4, 8, 12, 16, 24, 40, 64, 96, 144 px) as numeric keys; no named spacing tokens, they would resize max-w-*. */
   --spacing-*: initial;
@@ -80,9 +83,20 @@
     to { transform: translateY(calc(-200% / var(--wall-passes))); }
   }
 
-  --animate-rise-in: rise-in 260ms ease-out backwards;
+  --intro-entrance: 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-rise-in: rise-in var(--intro-entrance);
+  --animate-word-in: word-in var(--intro-entrance);
+  --animate-portrait-in: portrait-in var(--intro-entrance);
   @keyframes rise-in {
     from { opacity: var(--rise-from-opacity, 0); translate: 0 var(--rise-distance, 12px); }
+  }
+
+  @keyframes word-in {
+    from { opacity: 0; translate: 0 12px; filter: blur(4px); }
+  }
+
+  @keyframes portrait-in {
+    from { opacity: 0; scale: 0.9; }
   }
 }
 
@@ -147,6 +161,38 @@
       animation-range: entry 0% entry 30%;
       &:focus-within { --rise-from-opacity: 1; }
     }
+  }
+}
+
+@utility intro-name-timeline {
+  view-timeline-name: --intro-name;
+  view-timeline-inset: 0px;
+  @variant max-sm {
+    /* On phones the full-width bar hides the row before it leaves the viewport. */
+    view-timeline-inset: 4.5rem 0px;
+  }
+}
+
+@utility nav-name-reveal {
+  @variant motion-safe {
+    @supports (timeline-scope: --intro-name) and (animation-timeline: --intro-name) and (animation-range: exit) {
+      animation: nav-name-reveal 1ms linear both;
+      animation-timeline: --intro-name;
+      animation-range: exit;
+      @variant sm { animation-range: exit 100% exit 200%; }
+      /* A focused link must be readable even at the very start of the reveal. */
+      &:has(:focus-visible) { animation-timing-function: steps(1, jump-start); }
+    }
+  }
+}
+
+@keyframes nav-name-reveal {
+  from {
+    grid-template-columns: 0fr;
+    margin-inline-end: 0;
+    opacity: 0;
+    translate: calc(-1 * var(--spacing-2)) 0;
+    visibility: hidden;
   }
 }
 
@@ -252,7 +298,10 @@
 }
 
 @layer base {
-  html { scroll-padding-top: var(--spacing-24); }
+  html {
+    scroll-padding-top: var(--spacing-24);
+    timeline-scope: --intro-name;
+  }
   ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {
