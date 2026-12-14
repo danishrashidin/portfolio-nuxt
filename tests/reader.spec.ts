@@ -324,10 +324,14 @@ test('each link in All projects opens its write-up, cover, technologies and supp
 })
 
 test.describe('the screenshot wall', () => {
-  test('is decorative and includes each cover, part and inline write-up image once', async ({ page }) => {
+  test('is decorative and loops each cover, part and inline write-up image without new sources', async ({ page }) => {
     await page.goto('/')
     expect(await page.locator('[data-wall]').evaluate(wall => wall.closest('[aria-hidden="true"]') !== null)).toBe(true)
-    const images = page.locator('[data-wall] img')
+    const images = page.locator('[data-wall] img:not([data-wall-copy])')
+    const copies = await page.locator('[data-wall] img[data-wall-copy]').evaluateAll(images => images.map(image => (image as HTMLImageElement).currentSrc))
+    const sources = await images.evaluateAll(images => images.map(image => (image as HTMLImageElement).currentSrc))
+    expect(copies.length).toBeGreaterThan(0)
+    expect(new Set(copies)).toEqual(new Set(sources))
     const shown = await images.evaluateAll(elements => elements.map(image => image.getAttribute('src')!))
     const expected = new Set(entries.flatMap(entry => [entry.cover.src, ...(entry.parts ?? []).map(part => part.screenshot.src)]))
     for (const [index, src] of shown.entries()) await expectProjectImage(images.nth(index), src)
@@ -338,11 +342,59 @@ test.describe('the screenshot wall', () => {
     expect(shown.sort()).toEqual([...expected].sort())
   })
 
-  test('drifts about 8% over 48 seconds when motion is allowed', async ({ page }) => {
-    await page.goto('/')
-    const drifting = await page.locator('[data-wall] > div').evaluateAll(columns => columns.map(column => getComputedStyle(column).animationDuration))
-    expect(drifting).toContain('48s')
-  })
+  for (const [width, height] of [[390, 800], [1280, 800], [960, 1400]] as const) {
+    test(`loops seamlessly in opposite directions at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.goto('/')
+      const intro = (await page.getByRole('region', { name: 'Introduction' }).boundingBox())!
+      const columns = page.locator('[data-wall] > div')
+      await expect(columns).toHaveCount(3)
+      const motion = await columns.evaluateAll((elements, intro) => elements.map(column => {
+        const [animation] = column.getAnimations()
+        const timing = animation?.effect?.getComputedTiming()
+        if (!animation || typeof timing?.duration !== 'number') return null
+        const { duration, iterations } = timing
+        const screenshots = () => Array.from(column.querySelectorAll('img')).flatMap(image => {
+          const { x, y, right, bottom } = image.getBoundingClientRect()
+          return x < innerWidth && right > 0 && y < intro.y + intro.height && bottom > intro.y ? [{ src: image.src, x, y }] : []
+        })
+        animation.pause()
+        animation.currentTime = duration / 4
+        const start = column.getBoundingClientRect().y
+        animation.currentTime = duration * 3 / 4
+        const movement = column.getBoundingClientRect().y - start
+        animation.currentTime = duration - 1
+        const before = screenshots()
+        const endBounds = column.getBoundingClientRect()
+        animation.currentTime = duration
+        const after = screenshots()
+        const startBounds = column.getBoundingClientRect()
+        const matches = (shot: (typeof before)[number], shots: typeof before) =>
+          shots.some(other => shot.src === other.src && Math.abs(shot.x - other.x) < 1 && Math.abs(shot.y - other.y) < 1)
+        return {
+          duration,
+          repeats: iterations === Infinity,
+          movement,
+          seamless: before.length > 0 && before.every(shot => matches(shot, after)) && after.every(shot => matches(shot, before)),
+          top: Math.max(startBounds.top, endBounds.top),
+          bottom: Math.min(startBounds.bottom, endBounds.bottom),
+        }
+      }), intro)
+      for (const column of motion) {
+        expect(column).not.toBeNull()
+        expect(column!.duration).toBeGreaterThanOrEqual(85_000)
+        expect(column!.duration).toBeLessThanOrEqual(95_000)
+        expect(column!.repeats).toBe(true)
+        expect(column!.seamless).toBe(true)
+        if (width >= 960) {
+          expect(column!.top).toBeLessThan(intro.y)
+          expect(column!.bottom).toBeGreaterThan(intro.y + intro.height)
+        }
+      }
+      expect(motion.map(column => Math.sign(column!.movement))).toEqual([-1, 1, -1])
+    })
+  }
 
   test.describe('without animation', () => {
     test.use({ reducedMotion: 'reduce' })

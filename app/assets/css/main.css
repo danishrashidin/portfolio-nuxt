@@ -1,9 +1,8 @@
 /* Hallmark · shape: project index · genre: modern-minimal · theme: Dusk (by request) · redesign: full
- * hero: introduction beside a live project index · nav: fixed glass pill · footer: name and image source
- * imagery: owner’s project captures and portrait · signature: the screenshot wall behind the project list · v2.0.0 */
+ * hero: introduction over a wall of project screenshots · nav: fixed glass pill · footer: name and image source
+ * imagery: owner’s project captures and portrait · signature: three angled columns in a slow, looping marquee · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: phone density; the full project list follows selected work on narrow screens. */
 /* Hallmark · waive 26b · every tour option is available · The project tour uses pressed buttons only after mounting. Without script it is a list of app descriptions. */
-/* Hallmark · waive 44c · the wall fills the first desktop grid row · The introduction ends before the fold because the project list sits alongside it, over the same full-height wall. */
 /* Hallmark · waive 49b · citations and headings are inline links · A long project heading must reflow on a phone. Scope citations wrap with their paragraph, which opens across the list row. */
 /* Hallmark · waive 72 · the measured ranges belong to closed disclosures · Opening a Scope note expands its project row or figure; the visible text remains inside the glass. */
 /* Hallmark · waive 77 · an index and a facts sidebar, not landing pages · Technologies accompany the project write-up. Neither those tags nor All projects need filler sections. */
@@ -74,9 +73,9 @@
 
   --breakpoint-lg: 60rem;
 
-  /* The screenshot wall's slow drift: use with motion-safe: only. */
-  --animate-drift: drift 48s linear infinite alternate;
-  @keyframes drift { to { transform: translateY(-8%); } }
+  /* Shift by one of four identical passes, including the gap between passes. */
+  --animate-marquee: marquee 90s linear infinite;
+  @keyframes marquee { to { transform: translateY(-25%); } }
 
   --animate-rise-in: rise-in 260ms ease-out backwards;
   @keyframes rise-in {
