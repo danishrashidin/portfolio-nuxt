@@ -317,6 +317,18 @@ test.describe('the contact card and footer', () => {
     await expect(card.getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', profile.linkedin)
   })
 
+  test('the contact card uses the full content width with 24px of inset on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/')
+    const card = contactCard(page)
+    const email = card.getByRole('link', { name: profile.email, exact: true })
+    const { x, width } = (await card.boundingBox())!
+    const emailBox = (await email.boundingBox())!
+
+    expect(emailBox.x - x).toBeCloseTo(24)
+    expect(x + width - emailBox.x - emailBox.width).toBeCloseTo(24)
+  })
+
   for (const width of [320, 390, 768, 960, 1280]) {
     test(`the email stays on one line in the contact card at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
