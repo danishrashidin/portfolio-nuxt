@@ -166,8 +166,11 @@
 
 @utility intro-name-timeline {
   view-timeline-name: --intro-name;
-  /* The row exits when it passes under the fixed bar. */
-  view-timeline-inset: 4.5rem 0px;
+  view-timeline-inset: 0px;
+  @variant max-sm {
+    /* On phones the full-width bar hides the row before it leaves the viewport. */
+    view-timeline-inset: 4.5rem 0px;
+  }
 }
 
 @utility nav-name-reveal {
@@ -176,6 +179,9 @@
       animation: nav-name-reveal 1ms linear both;
       animation-timeline: --intro-name;
       animation-range: exit;
+      @variant sm { animation-range: exit 100% exit 200%; }
+      /* A focused link must be readable even at the very start of the reveal. */
+      &:has(:focus-visible) { animation-timing-function: steps(1, jump-start); }
     }
   }
 }

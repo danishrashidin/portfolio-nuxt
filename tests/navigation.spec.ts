@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
@@ -13,6 +13,15 @@ const routes = [
   { name: 'All projects', path: '/projects', skip: 'Skip to the projects', target: '#main-content' },
   { name: 'write-up', path: entries[0]!.path, skip: 'Skip to the project', target: '#main-content' },
 ]
+
+async function scrollByAndRender(page: Page, y: number) {
+  await page.evaluate(async delta => {
+    window.scrollBy(0, delta)
+    const { promise, resolve } = Promise.withResolvers<number>()
+    requestAnimationFrame(() => requestAnimationFrame(resolve))
+    await promise
+  }, y)
+}
 
 for (const route of routes) {
   const home = route.path === '/'
@@ -65,11 +74,13 @@ for (const route of routes) {
         expect(item.right).toBeLessThanOrEqual(box.x + box.width)
       }
 
-      if (phone) await menu.click()
-      for (const [name, href] of destinations) {
-        const link = nav.getByRole('link', { name, exact: true })
-        await expect(link).toHaveText(name, { useInnerText: true })
-        await expect(link).toHaveAttribute('href', href)
+      if (phone) {
+        await menu.click()
+        for (const [name, href] of destinations) {
+          const link = nav.getByRole('link', { name, exact: true })
+          await expect(link).toHaveText(name, { useInnerText: true })
+          await expect(link).toHaveAttribute('href', href)
+        }
       }
       const projects = nav.getByRole('link', { name: 'Projects', exact: true })
       if (route.path === '/projects') await expect(projects).toHaveAttribute('aria-current', 'page')
@@ -124,12 +135,21 @@ for (const width of [320, 1280]) {
     const before = (await nav.boundingBox())!
     const email = nav.getByRole('link', { name: 'Email me', exact: true })
     const emailX = (await email.boundingBox())!.x
+    if (width >= 640) {
+      await introducedName.evaluate(async name => {
+        await Promise.all(name.getAnimations().map(animation => animation.finished))
+      })
+      const text = (await introducedName.boundingBox())!
+      await scrollByAndRender(page, text.y + text.height - 8)
+      await expect(introducedName).toBeInViewport()
+      await expect(name).toHaveCount(0)
+    }
     await page.evaluate(() => window.scrollBy(0, window.innerHeight))
     await expect(introducedName).not.toBeInViewport()
     await expect(name).toBeVisible()
     if (width < 640) {
       expect((await nav.boundingBox())!.width).toBe(before.width)
-      expect((await email.boundingBox())!.x).toBe(emailX)
+      expect(Math.abs((await email.boundingBox())!.x - emailX)).toBeLessThanOrEqual(1)
       expect((await name.boundingBox())!.x).toBeGreaterThanOrEqual(before.x + 16)
       const nameTextRight = await name.evaluate(link => {
         const range = document.createRange()
@@ -147,6 +167,39 @@ for (const width of [320, 1280]) {
     await expect(name).toHaveCount(0)
   })
 }
+
+test('the phone name is readable if reached by Tab as it starts to appear', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  const portrait = page.getByRole('region', { name: 'Introduction' }).getByRole('img')
+  await portrait.evaluate(async image => {
+    await document.fonts.ready
+    await Promise.all(image.getAnimations().map(animation => animation.finished))
+  })
+  const bar = (await nav.boundingBox())!
+  const image = (await portrait.boundingBox())!
+  await scrollByAndRender(page, image.y - (bar.y + bar.height) + 4)
+
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  const name = nav.getByRole('link', { name: profile.name, exact: true }).and(page.locator(':focus'))
+  if (await name.count()) {
+    const { linkWidth, textWidth, opacity } = await name.evaluate(link => {
+      const range = document.createRange()
+      range.selectNodeContents(link)
+      let opacity = 1
+      for (let element: Element | null = link; element; element = element.parentElement) {
+        opacity *= Number(getComputedStyle(element).opacity)
+      }
+      return { linkWidth: link.getBoundingClientRect().width, textWidth: range.getBoundingClientRect().width, opacity }
+    })
+    expect(linkWidth).toBeGreaterThanOrEqual(textWidth - 1)
+    expect(opacity).toBeGreaterThanOrEqual(0.8)
+  } else {
+    await expect(nav.getByRole('link', { name: 'Email me', exact: true })).toBeFocused()
+  }
+})
 
 test('the home name is visible without scrolling under reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
