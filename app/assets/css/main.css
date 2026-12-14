@@ -73,9 +73,12 @@
 
   --breakpoint-lg: 60rem;
 
-  /* Shift by one of four identical passes, including the gap between passes. */
+  /* Start a pass above the frame so the rotated top never shows at the reset. */
   --animate-marquee: marquee 90s linear infinite;
-  @keyframes marquee { to { transform: translateY(-25%); } }
+  @keyframes marquee {
+    from { transform: translateY(calc(-100% / var(--wall-passes))); }
+    to { transform: translateY(calc(-200% / var(--wall-passes))); }
+  }
 
   --animate-rise-in: rise-in 260ms ease-out backwards;
   @keyframes rise-in {
