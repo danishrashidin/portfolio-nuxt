@@ -13,6 +13,7 @@
 /* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
 /* Hallmark · dropped the Contact card’s bone panel · The near-white card sits directly on slate; Featured project covers keep their wells. */
 /* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
+/* Hallmark · the homepage hands its name link from the introduction to the glass pill; phones put Projects and About in a labelled Menu. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @plugin "@iconify/tailwind4";
@@ -163,6 +164,32 @@
   }
 }
 
+@utility intro-name-timeline {
+  view-timeline-name: --intro-name;
+  /* The row exits when it passes under the fixed bar. */
+  view-timeline-inset: 4.5rem 0px;
+}
+
+@utility nav-name-reveal {
+  @variant motion-safe {
+    @supports (timeline-scope: --intro-name) and (animation-timeline: --intro-name) and (animation-range: exit) {
+      animation: nav-name-reveal 1ms linear both;
+      animation-timeline: --intro-name;
+      animation-range: exit;
+    }
+  }
+}
+
+@keyframes nav-name-reveal {
+  from {
+    grid-template-columns: 0fr;
+    margin-inline-end: 0;
+    opacity: 0;
+    translate: calc(-1 * var(--spacing-2)) 0;
+    visibility: hidden;
+  }
+}
+
 @utility arrow-feedback {
   @variant motion-safe {
     transition: translate 150ms ease-out;
@@ -265,7 +292,10 @@
 }
 
 @layer base {
-  html { scroll-padding-top: var(--spacing-24); }
+  html {
+    scroll-padding-top: var(--spacing-24);
+    timeline-scope: --intro-name;
+  }
   ::selection { background: var(--color-accent); color: var(--color-accent-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: no-preference) {

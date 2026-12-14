@@ -25,7 +25,7 @@ useSeoMeta({
       <div class="relative">
         <ScreenshotWall />
         <section aria-label="Introduction" class="relative mx-auto max-w-[90rem] px-6 pb-10 pt-24 lg:grid lg:min-h-svh lg:content-center lg:px-[3rem] lg:pb-24 lg:pt-[7.5rem]">
-          <div class="mb-6 flex items-center gap-3 lg:gap-4">
+          <div class="mb-6 flex items-center gap-3 lg:gap-4 intro-name-timeline">
             <img v-if="profile.portrait" :src="profile.portrait.src" :alt="profile.portrait.alt" :width="profile.portrait.width" :height="profile.portrait.height" class="size-[3rem] shrink-0 rounded-full object-cover ring-1 ring-light/15 motion-safe:animate-portrait-in lg:size-16">
             <p class="font-medium text-ink motion-safe:animate-rise-in motion-safe:[animation-delay:30ms]">{{ profile.name }}</p>
           </div>
