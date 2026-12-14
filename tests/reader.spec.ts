@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 import type { Collections } from '@nuxt/content'
 import { readContent } from '../scripts/content'
@@ -28,6 +28,8 @@ const exploreAll = (page: Page) => page.getByRole('main').getByRole('link', { na
 
 const featuredCard = (page: Page, title: string) => featuredProjects(page).getByRole('article')
   .filter({ has: page.getByRole('link', { name: title, exact: true }) })
+const projectRow = (list: Locator, title: string) => list.getByRole('listitem')
+  .filter({ has: list.page().getByRole('link', { name: title, exact: true }) })
 
 for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
   test(`the introduction is the first screen at ${width} × ${height}`, async ({ page }) => {
@@ -35,6 +37,9 @@ for (const [width, height] of [[320, 568], [390, 844], [1280, 800]] as const) {
     await page.goto('/')
     await page.evaluate(() => document.fonts.ready.then(() => undefined))
     const intro = page.getByRole('region', { name: 'Introduction' })
+    await intro.evaluate(el => Promise.all(el.getAnimations({ subtree: true })
+      .filter(animation => animation.effect?.getTiming().iterations !== Infinity)
+      .map(animation => animation.finished)))
     const action = intro.getByRole('link', { name: 'See the work', exact: true })
     const target = selected.length ? featuredProjects(page) : remaining.length ? moreWork(page) : page.locator('#inside')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
@@ -95,7 +100,7 @@ test('More of my work lists only unselected projects and links to the complete c
   const hrefs = await rows.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))
   expect(hrefs.sort()).toEqual(remaining.map(entry => entry.path).sort())
   for (const entry of remaining) {
-    const row = rows.filter({ has: page.getByRole('link', { name: entry.title, exact: true }) })
+    const row = projectRow(more, entry.title)
     const cover = row.getByAltText('', { exact: true })
     await expect(cover).toBeVisible()
     await expectProjectImage(cover, entry.cover.src)
@@ -111,33 +116,71 @@ test('More of my work lists only unselected projects and links to the complete c
   await expect(exploreAll(page)).toHaveAttribute('href', '/projects')
 })
 
+for (const [name, path, projects] of [['More of my work', '/', remaining], ['All projects', '/projects', entries]] as const) {
+  for (const target of ['tagline', 'status icon'] as const) {
+    test(`clicking a row's ${target} in ${name} opens its write-up`, async ({ page }) => {
+      const entry = target === 'tagline' ? projects[0] : projects.find(project => project.liveUrl || project.sourceUrl)
+      if (!entry) return test.skip(true, `${name} has no project with a ${target}.`)
+      await page.goto(path)
+      const row = projectRow(path === '/' ? moreWork(page) : page.getByRole('main'), entry.title)
+      const hit = target === 'tagline'
+        ? row.getByText(entry.tagline || entry.description, { exact: true })
+        : row.getByText(entry.liveUrl ? 'Live site' : 'Open source', { exact: true }).locator('[aria-hidden=true]')
+      await hit.scrollIntoViewIfNeeded()
+      // Click at the element's coordinates; the stretched title link should receive the click.
+      await hit.click({ force: true })
+      await expect(page).toHaveURL(entry.path)
+    })
+  }
+}
+
+test('a Projects list Scope note opens in place and links to its cited heading', async ({ page }) => {
+  const entry = entries.find(project => project.scope)
+  if (!entry?.scope) return test.skip(true, 'No project has a Scope figure.')
+  await page.goto('/projects')
+  const row = projectRow(page.getByRole('main'), entry.title)
+  await row.locator('summary').click()
+  const citation = row.getByRole('link', { name: `Read the ${entry.title} notes`, exact: true })
+  await expect(citation).toBeVisible()
+  await expect(page).toHaveURL('/projects')
+  await citation.click()
+  await expect(page).toHaveURL(entry.path + entry.scope.sourceAnchor)
+  await expect(page.locator(':target')).toBeVisible()
+})
+
 for (const javaScriptEnabled of [false, true]) {
   test.describe(`keyboard reading order (JavaScript ${javaScriptEnabled ? 'on' : 'off'})`, () => {
-    test.use({ javaScriptEnabled })
+    test.use({ javaScriptEnabled, reducedMotion: 'reduce' })
     test('Tab follows Summary figures, Strengths, projects and contact in visual order on phone and wide screens', async ({ page }) => {
       for (const width of [390, 959, 960, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await page.goto('/')
-        const work = featuredProjects(page)
         const more = moreWork(page)
-        const cards = work.getByRole('article')
-        const boxes = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
-        for (const [index, box] of boxes.entries()) {
-          if (!index) continue
-          const previous = boxes[index - 1]!
-          if (width >= 960 && index % 2) {
-            expect(box.x).toBeGreaterThanOrEqual(previous.right)
-            expect(box.y).toBeCloseTo(previous.y, 0)
-          } else {
-            expect(box.x).toBeCloseTo(boxes[0]!.x, 0)
-            expect(box.y).toBeGreaterThanOrEqual(previous.bottom)
+        const cards = selected.map(entry => featuredCard(page, entry.title))
+        if (cards.length > 1) {
+          const columns = width >= 960 ? 3 : 1
+          const boxes = await Promise.all(cards.map(async card => (await card.boundingBox())!))
+          const first = boxes[0]!
+          const step = columns > 1 ? boxes[1]!.x - first.x : 0
+          expect(first.width + (columns - 1) * step).toBeCloseTo((await featuredProjects(page).boundingBox())!.width, 0)
+          for (const [i, box] of boxes.entries()) {
+            expect(box.width).toBeCloseTo(first.width, 0)
+            expect(box.x).toBeCloseTo(first.x + (i % columns) * step, 0)
+            if (!i) continue
+            const previous = boxes[i - 1]!
+            if (i % columns) {
+              expect(box.x).toBeGreaterThanOrEqual(previous.x + previous.width)
+              expect(box.y).toBeCloseTo(previous.y, 0)
+            } else {
+              expect(box.y).toBeGreaterThanOrEqual(previous.y + previous.height)
+            }
           }
         }
         const evidenceStops = profile.strengths?.flatMap(({ evidence }, index) => evidence.map(path =>
           strengthItems(page).nth(index).getByRole('link', { name: entries.find(entry => entry.path === path)!.title, exact: true }),
         )) ?? []
-        const cardStops = selected.flatMap(entry => {
-          const card = featuredCard(page, entry.title)
+        const cardStops = selected.flatMap((entry, index) => {
+          const card = cards[index]!
           return [
             card.getByRole('link', { name: entry.title, exact: true }),
             ...(entry.scope ? [card.locator('summary')] : []),
@@ -170,6 +213,19 @@ test('Featured projects follow Profile order and describe the size of the select
   }
 })
 
+test('clicking a Featured project cover opens its write-up', async ({ page }) => {
+  test.skip(!selected.length, 'No Selected projects.')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const entry of selected) {
+    await page.goto('/#inside')
+    const cover = featuredCard(page, entry.title).getByRole('img', { name: entry.cover.alt, exact: true })
+    await cover.scrollIntoViewIfNeeded()
+    const { x, y, width, height } = (await cover.boundingBox())!
+    await page.mouse.click(x + width / 2, y + height / 2)
+    await expect(page).toHaveURL(entry.path)
+  }
+})
+
 test('the Featured project Scope figures open their cited write-up headings', async ({ page }) => {
   const cited = selected.filter(entry => entry.scope)
   test.skip(!cited.length, 'No Selected project has a Scope figure.')
@@ -177,11 +233,19 @@ test('the Featured project Scope figures open their cited write-up headings', as
     await page.goto('/#inside')
     const scope = entry.scope!
     const details = featuredCard(page, entry.title).locator('details')
-    await expect(details.locator('summary')).toHaveText(`${scope.value} ${scope.label}`)
-    await details.locator('summary').focus()
-    await page.keyboard.press('Enter')
+    const summary = details.locator('summary')
+    await expect(summary).toHaveText(`${scope.value} ${scope.label}`)
+    await summary.click()
     const source = details.getByRole('link', { name: `Read the ${entry.title} notes`, exact: true })
+    await expect(source).toBeVisible()
+    await expect(page).toHaveURL('/#inside')
+    await summary.click()
+    await expect(source).toBeHidden()
+    await summary.focus()
+    await page.keyboard.press('Enter')
+    await expect(source).toBeVisible()
     await expect(source).toHaveAttribute('href', entry.path + scope.sourceAnchor)
+    await expect(page).toHaveURL('/#inside')
     await source.click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.title)
     await expect(page.locator(':target')).toBeVisible()
@@ -324,10 +388,15 @@ test('each link in All projects opens its write-up, cover, technologies and supp
 })
 
 test.describe('the screenshot wall', () => {
-  test('is decorative and includes each cover, part and inline write-up image once', async ({ page }) => {
+  test('is decorative and loops each cover, part and inline write-up image without new sources', async ({ page }) => {
     await page.goto('/')
     expect(await page.locator('[data-wall]').evaluate(wall => wall.closest('[aria-hidden="true"]') !== null)).toBe(true)
-    const images = page.locator('[data-wall] img')
+    const images = page.locator('[data-wall] img:not([data-wall-copy])')
+    const currentSources = (elements: Element[]) => elements.map(image => (image as HTMLImageElement).currentSrc)
+    const copies = await page.locator('[data-wall] img[data-wall-copy]').evaluateAll(currentSources)
+    const sources = await images.evaluateAll(currentSources)
+    expect(copies.length).toBeGreaterThan(0)
+    expect(new Set(copies)).toEqual(new Set(sources))
     const shown = await images.evaluateAll(elements => elements.map(image => image.getAttribute('src')!))
     const expected = new Set(entries.flatMap(entry => [entry.cover.src, ...(entry.parts ?? []).map(part => part.screenshot.src)]))
     for (const [index, src] of shown.entries()) await expectProjectImage(images.nth(index), src)
@@ -338,11 +407,59 @@ test.describe('the screenshot wall', () => {
     expect(shown.sort()).toEqual([...expected].sort())
   })
 
-  test('drifts about 8% over 48 seconds when motion is allowed', async ({ page }) => {
-    await page.goto('/')
-    const drifting = await page.locator('[data-wall] > div').evaluateAll(columns => columns.map(column => getComputedStyle(column).animationDuration))
-    expect(drifting).toContain('48s')
-  })
+  for (const [width, height] of [[390, 800], [959, 800], [1280, 800], [960, 1400]] as const) {
+    test(`loops seamlessly in opposite directions at ${width} × ${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.goto('/')
+      const intro = (await page.getByRole('region', { name: 'Introduction' }).boundingBox())!
+      const columns = page.locator('[data-wall] > div')
+      await expect(columns).toHaveCount(3)
+      const motion = await columns.evaluateAll((elements, intro) => elements.map(column => {
+        const [animation] = column.getAnimations()
+        const timing = animation?.effect?.getComputedTiming()
+        if (!animation || typeof timing?.duration !== 'number') return null
+        const { duration, iterations } = timing
+        const screenshots = () => Array.from(column.querySelectorAll('img')).flatMap(image => {
+          const { x, y, right, bottom } = image.getBoundingClientRect()
+          return x < innerWidth && right > 0 && y < intro.y + intro.height && bottom > intro.y ? [{ src: image.src, x, y }] : []
+        })
+        animation.pause()
+        animation.currentTime = duration / 4
+        const start = column.getBoundingClientRect().y
+        animation.currentTime = duration * 3 / 4
+        const movement = column.getBoundingClientRect().y - start
+        animation.currentTime = duration - 1
+        const before = screenshots()
+        const endBounds = column.getBoundingClientRect()
+        animation.currentTime = duration
+        const after = screenshots()
+        const startBounds = column.getBoundingClientRect()
+        const matches = (shot: (typeof before)[number], shots: typeof before) =>
+          shots.some(other => shot.src === other.src && Math.abs(shot.x - other.x) < 1 && Math.abs(shot.y - other.y) < 1)
+        return {
+          duration,
+          repeats: iterations === Infinity,
+          movement,
+          seamless: before.length > 0 && before.every(shot => matches(shot, after)) && after.every(shot => matches(shot, before)),
+          top: Math.max(startBounds.top, endBounds.top),
+          bottom: Math.min(startBounds.bottom, endBounds.bottom),
+        }
+      }), intro)
+      for (const column of motion) {
+        expect(column).not.toBeNull()
+        expect(column!.duration).toBeGreaterThanOrEqual(85_000)
+        expect(column!.duration).toBeLessThanOrEqual(95_000)
+        expect(column!.repeats).toBe(true)
+        expect(column!.seamless).toBe(true)
+        if (width >= 960) {
+          expect(column!.top).toBeLessThan(intro.y)
+          expect(column!.bottom).toBeGreaterThan(intro.y + intro.height)
+        }
+      }
+      expect(motion.map(column => Math.sign(column!.movement))).toEqual([-1, 1, -1])
+    })
+  }
 
   test.describe('without animation', () => {
     test.use({ reducedMotion: 'reduce' })
