@@ -55,11 +55,17 @@ for (const route of routes) {
       const box = (await nav.boundingBox())!
       expect(box.x).toBeGreaterThanOrEqual(0)
       expect(box.x + box.width).toBeLessThanOrEqual(width)
-      expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1)
       if (phone) {
-        expect(box.x).toBe(12)
-        expect(box.width).toBe(width - 24)
-        if (!home) expect((await nav.getByRole('link', { name: profile.name }).boundingBox())!.x).toBeGreaterThanOrEqual(box.x + 16)
+        expect(box.x + box.width).toBe(width - 12)
+        if (home) {
+          expect(box.width).toBeLessThan(width - 24)
+        } else {
+          expect(box.x).toBe(12)
+          expect(box.width).toBe(width - 24)
+          expect((await nav.getByRole('link', { name: profile.name }).boundingBox())!.x).toBeGreaterThanOrEqual(box.x + 16)
+        }
+      } else {
+        expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThanOrEqual(1)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
 
@@ -72,6 +78,11 @@ for (const route of routes) {
         expect(item.bottom).toBeLessThanOrEqual(box.y + box.height)
         expect(item.left).toBeGreaterThanOrEqual(index ? rows[index - 1]!.right : box.x)
         expect(item.right).toBeLessThanOrEqual(box.x + box.width)
+      }
+      if (home) {
+        const start = rows[0]!.left - box.x
+        const end = box.x + box.width - rows.at(-1)!.right
+        expect(Math.abs(start - end)).toBeLessThanOrEqual(1)
       }
 
       if (phone) {
@@ -148,9 +159,13 @@ for (const width of [320, 1280]) {
     await expect(introducedName).not.toBeInViewport()
     await expect(name).toBeVisible()
     if (width < 640) {
-      expect((await nav.boundingBox())!.width).toBe(before.width)
+      const after = (await nav.boundingBox())!
+      expect(after.x).toBe(12)
+      expect(after.width).toBe(width - 24)
+      expect(after.width).toBeGreaterThan(before.width)
+      expect(after.x + after.width).toBe(before.x + before.width)
       expect(Math.abs((await email.boundingBox())!.x - emailX)).toBeLessThanOrEqual(1)
-      expect((await name.boundingBox())!.x).toBeGreaterThanOrEqual(before.x + 16)
+      expect((await name.boundingBox())!.x).toBeGreaterThanOrEqual(after.x + 16)
       const nameTextRight = await name.evaluate(link => {
         const range = document.createRange()
         range.selectNodeContents(link)
@@ -214,6 +229,24 @@ test('the home name is visible without scrolling under reduced motion', async ({
   expect(await nav.boundingBox()).toEqual(before)
 })
 
+test('the open phone Menu holds the page still', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Site navigation' })
+  await page.evaluate(() => window.scrollTo(0, 400))
+  await nav.getByRole('button', { name: 'Menu', exact: true }).click()
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toBeVisible()
+  await page.mouse.move(195, 600)
+  await page.mouse.wheel(0, 600)
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => window.scrollY)).toBe(400)
+
+  await page.keyboard.press('Escape')
+  await expect(nav.getByRole('link', { name: 'Projects', exact: true })).toHaveCount(0)
+  await page.mouse.wheel(0, 600)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(400)
+})
+
 test('the phone Menu exposes expansion and closes with Escape, outside clicks or About', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
@@ -234,6 +267,7 @@ test('the phone Menu exposes expansion and closes with Escape, outside clicks or
   await expect.poll(expanded).toBe(true)
   const panel = page.locator(`[id="${await menu.getAttribute('aria-controls')}"]`)
   await expect(panel).toBeVisible()
+  await panel.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)))
   const barBox = (await nav.boundingBox())!
   const panelBox = (await panel.boundingBox())!
   expect(panelBox.x).toBe(barBox.x)
