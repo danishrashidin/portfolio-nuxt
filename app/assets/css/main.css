@@ -156,11 +156,14 @@
   }
 }
 
+/* A Project cover scales when hovered or pressed, or when its row or card (a `group`) is. */
 @utility cover-feedback {
   @variant motion-safe {
     transition: scale 180ms ease-out;
     @variant hover { scale: 1.015; }
     &:active { scale: 1.015; }
+    @variant group-hover { scale: 1.015; }
+    @variant group-active { scale: 1.015; }
   }
 }
 
