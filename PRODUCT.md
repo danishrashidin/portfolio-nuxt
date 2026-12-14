@@ -21,7 +21,7 @@ Danish is a Senior Software Engineer in Kuala Lumpur. His first professional sof
 ## Capabilities and Constraints
 
 - Keep previously public projects accessible, including their existing links. A project may be useful even without a long case study.
-- Danish chooses the Selected projects and their reading order. The launch selection is Carmine followed by CarmineUI. Reordering or emptying the selection never reorders or removes a project from All projects.
+- Danish chooses the Selected projects and their reading order. The current selection is Carmine, CarmineUI and QMNCTeams, in that order. Reordering or emptying the selection never reorders or removes a project from All projects.
 - Every page offers Projects, About and Email me in the navigation. Projects opens All projects and marks it as the current page there. About opens the homepage’s contact card. Away from home, Danish’s name links back to the homepage.
 - The first screen introduces Danish: a small Profile portrait alongside his name above “Interfaces, and the systems behind them.” “Email me” and “See the work” are the two immediate actions. No project list shares that first row at any width.
 - Use only screenshots from Danish’s projects and his own portrait, which also appears in the contact card. The screenshot wall is decorative; app tours, captions and write-ups let readers inspect the work.

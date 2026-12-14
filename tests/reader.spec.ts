@@ -146,21 +146,7 @@ for (const javaScriptEnabled of [false, true]) {
       for (const width of [390, 959, 960, 1280]) {
         await page.setViewportSize({ width, height: 800 })
         await page.goto('/')
-        const work = featuredProjects(page)
         const more = moreWork(page)
-        const cards = work.getByRole('article')
-        const boxes = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()))
-        for (const [index, box] of boxes.entries()) {
-          if (!index) continue
-          const previous = boxes[index - 1]!
-          if (width >= 960 && index % 2) {
-            expect(box.x).toBeGreaterThanOrEqual(previous.right)
-            expect(box.y).toBeCloseTo(previous.y, 0)
-          } else {
-            expect(box.x).toBeCloseTo(boxes[0]!.x, 0)
-            expect(box.y).toBeGreaterThanOrEqual(previous.bottom)
-          }
-        }
         const evidenceStops = profile.strengths?.flatMap(({ evidence }, index) => evidence.map(path =>
           strengthItems(page).nth(index).getByRole('link', { name: entries.find(entry => entry.path === path)!.title, exact: true }),
         )) ?? []
@@ -198,6 +184,40 @@ test('Featured projects follow Profile order and describe the size of the select
   }
 })
 
+test('Featured projects use three equal columns from 60rem and stack below it', async ({ page }) => {
+  test.skip(selected.length < 2, 'At least two Selected projects are needed to compare columns.')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const work = featuredProjects(page)
+  const cards = work.getByRole('article')
+  await expect(cards).toHaveCount(selected.length)
+  for (const [width, columns] of [[960, 3], [959, 1]]) {
+    await page.setViewportSize({ width, height: 800 })
+    const boxes = await Promise.all((await cards.all()).map(async card => (await card.boundingBox())!))
+    const step = columns > 1 ? boxes[1].x - boxes[0].x : 0
+    expect(boxes[0].width + (columns - 1) * step).toBeCloseTo((await work.boundingBox())!.width, 0)
+    for (const [i, card] of boxes.entries()) {
+      expect(card.width).toBeCloseTo(boxes[0].width, 0)
+      expect(card.x).toBeCloseTo(boxes[0].x + (i % columns) * step, 0)
+      if (i % columns) expect(card.y).toBeCloseTo(boxes[i - 1].y, 0)
+      else if (i) expect(card.y).toBeGreaterThanOrEqual(boxes[i - 1].y + boxes[i - 1].height)
+    }
+  }
+})
+
+test('clicking a Featured project cover opens its write-up', async ({ page }) => {
+  test.skip(!selected.length, 'No Selected projects.')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const entry of selected) {
+    await page.goto('/#inside')
+    const cover = featuredCard(page, entry.title).getByRole('img', { name: entry.cover.alt, exact: true })
+    await cover.scrollIntoViewIfNeeded()
+    const { x, y, width, height } = (await cover.boundingBox())!
+    await page.mouse.click(x + width / 2, y + height / 2)
+    await expect(page).toHaveURL(entry.path)
+  }
+})
+
 test('the Featured project Scope figures open their cited write-up headings', async ({ page }) => {
   const cited = selected.filter(entry => entry.scope)
   test.skip(!cited.length, 'No Selected project has a Scope figure.')
@@ -205,11 +225,12 @@ test('the Featured project Scope figures open their cited write-up headings', as
     await page.goto('/#inside')
     const scope = entry.scope!
     const details = featuredCard(page, entry.title).locator('details')
-    await expect(details.locator('summary')).toHaveText(`${scope.value} ${scope.label}`)
-    await details.locator('summary').focus()
-    await page.keyboard.press('Enter')
+    const summary = details.locator('summary')
+    await expect(summary).toHaveText(`${scope.value} ${scope.label}`)
+    await summary.click()
     const source = details.getByRole('link', { name: `Read the ${entry.title} notes`, exact: true })
     await expect(source).toHaveAttribute('href', entry.path + scope.sourceAnchor)
+    await expect(page).toHaveURL('/#inside')
     await source.click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(entry.title)
     await expect(page.locator(':target')).toBeVisible()
