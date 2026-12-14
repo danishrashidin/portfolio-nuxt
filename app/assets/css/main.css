@@ -11,6 +11,7 @@
 /* Hallmark · reworded "the interface is only half the story." to "Interfaces, and the systems behind them." · The Profile now introduces the work directly. */
 /* Hallmark · reworded "behind the used-car marketplace" to "Carmine, across three apps" · Selected work now opens with the app tour. */
 /* Hallmark · reworded "about danish rashidin" to "Email is the quickest way to reach me." · The contact card is the About destination. */
+/* Hallmark · dropped the Contact card’s bone panel · The near-white card sits directly on slate; Featured project covers keep their wells. */
 /* Hallmark · dropped profile.name, #main-content · Only the old static bindings are gone: SiteNav renders the Profile name and resolves the skip target for the current route. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
@@ -56,6 +57,7 @@
   --shadow-*: initial;
   --shadow-glass: inset 0 1px 0 oklch(100% 0 0 / 0.10), inset 0 0 0 1px oklch(100% 0 0 / 0.06), 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
   --shadow-well: 0 1px 0 oklch(87.5% 0.009 75), 0 24px 48px -28px oklch(30% 0.03 268 / 0.35);
+  --shadow-contact: 0 24px 48px -24px oklch(8% 0.02 268 / 0.8);
 
   /* The Hallmark steps (2, 4, 8, 12, 16, 24, 40, 64, 96, 144 px) as numeric keys; no named spacing tokens, they would resize max-w-*. */
   --spacing-*: initial;
